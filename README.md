@@ -25,9 +25,37 @@ Man väljer också hur **frågan visas**: som **klocka**, **i ord** eller båda.
 Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv, halv, fem över halv, tjugo i, kvart i, tio i och fem i. Enstaka minuter uttrycks som "sju minuter över tre", "sju minuter i halv fyra", "åtta minuter över halv fyra" och "sexton minuter i fyra".
 
 ## Lägen
+- **Klättra:** övning nivå för nivå, med en egen stege för varje svarssätt (digital klocka, analog klocka och uttryck). Se "Nivåer" nedan.
 - **Lugn övning:** ingen tidtagning. Svarar man fel får man försöka igen. Efter två fel visas svaret, och man skriver in det eller ställer visarna efter de gula visarna. En uppgift man svarat fel på kommer tillbaka efter ett par andra frågor, och tider man nyligen haft svårt med får ett extra kort i nästa varv.
 - **Tidsutmaning:** slumpade uppgifter på tid. Antal uppgifter (5–100) och tid (0:30–10:00) ställs in på startsidan. Omgången tar slut när alla uppgifter är klara eller när tiden är ute. Alla valda sorters uppgifter blandas. Rekord sparas per inställning, alltså per kombination av nivåer, uppgifter, antal och tid. Efteråt ser man vilka uppgifter som blev fel och vad man svarade.
 - **Mina svåraste:** ett pass med 20 uppgifter på det man har svårast för, oavsett vilka nivåer som är valda. Läget låses upp när appen har sett minst 8 olika uppgifter och 10 tidtagna svar. Innan dess visas läget som låst, med en förloppsindikator och hur många svar som är kvar.
+
+### Nivåer
+Varje svarssätt har en egen stege med 13 nivåer. De följer ungefär hur man lär sig klockan:
+
+| Nivå | Nytt på nivån |
+|---|---|
+| 1 | Hel |
+| 2 | Halv |
+| 3 | Kvart över |
+| 4 | Kvart i |
+| 5 | Fem och tio över |
+| 6 | Tjugo över, tjugo i |
+| 7 | Tio i, fem i |
+| 8 | Fem i halv, fem över halv |
+| 9 | Minuter 1–19 |
+| 10 | Minuter 21–39 |
+| 11 | Minuter 41–59 |
+| 12 | Eftermiddag, 13–17 |
+| 13 | Kväll, 18–23 |
+
+**Att klara en nivå.** Varje nivå består av ett par tider, till exempel "tjugo över" och "tjugo i" på nivå 6. En tid **sitter** när de tre senaste svaren på den (rätt på första försöket) var rätt. När alla tider på nivån sitter går man upp. Alla svar räknas, i alla lägen, men bara på stegen för det svarssätt man använde. Startsidan visar för varje tid på nivån tre prickar med de senaste svaren, så att barnet ser hur nära nästa nivå det är, och vilken nivå som kommer härnäst.
+
+**Att gå ner.** En tid har **fallit** när två av de tre senaste svaren var fel. Har mer än hälften av tiderna på nivån under fallit efter ett pass, och man inte har klarat någon ny nivå, går man ner ett steg och övar på den nivån igen. Det krävs alltså mer för att falla (två fel av tre) än för att ett enstaka misstag ska märkas, så man åker inte upp och ner hela tiden.
+
+**Ett pass i Klättra** har 10 frågor utan tidtagning, som i lugn övning. Sju frågor handlar om nivån man står på, där varje tid kommer minst en gång. Tre frågor är repetition från tidigare nivåer, där tider som har fallit eller är osäkra kommer oftare. Före 24-timmarsnivåerna används bara tider fram till 12:59, så att 24-timmarstiden inte stör. På 24-timmarsnivåerna är de nya "tiderna" timmarna 13–23. Med analog klocka och uttryck visas de som digital tid, till exempel `16:45`, som man ska räkna om. När alla nivåer är klara repeterar passen hela stegen.
+
+**När man börjar** placeras varje stege utifrån den statistik appen redan har, så ett barn som har övat mycket börjar inte från början.
 
 ### Vad som räknas som en "uppgift"
 Statistik sparas på två sätt:
@@ -57,7 +85,7 @@ Under "Resultat" finns en färgkodad översikt per svarssätt och minutläge, pl
 
 ## Sparad data och uppdateringar
 Resultat och statistik sparas i webbläsarens `localStorage` under nyckeln `klockan.v1` och ska överleva alla uppdateringar:
-- **Nyckeln byts aldrig.** Dataformatet är nu version 2. I version 1 fanns en separat uppgiftstyp, "24-timmars". Den ingår nu i "Digital klocka", och den som hade valt den får "Digital klocka" vald i stället. Statistik och rekord finns kvar.
+- **Nyckeln byts aldrig.** Dataformatet är nu version 3. Version 3 lade till nivåerna (`climb`), och befintlig statistik används för att placera barnet på rätt nivå. I version 1 fanns en separat uppgiftstyp, "24-timmars". Den ingår nu i "Digital klocka", och den som hade valt den får "Digital klocka" vald i stället. Statistik och rekord finns kvar.
    Ändras dataformatet höjs `SCHEMA` i `index.html`, och ett migreringssteg läggs till i `migrate()`. Gamla data konverteras, de kastas aldrig.
 - **Varje fält kontrolleras för sig.** Ett trasigt fält återställs utan att resten påverkas. Data som inte går att läsa alls sparas undan i `klockan.backup.unreadable` i stället för att skrivas över.
 - **Okända fält behålls**, även statistik för okända sorters uppgifter. En äldre cachad version av appen raderar alltså inte data som en nyare version har sparat.

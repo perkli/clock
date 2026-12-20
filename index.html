@@ -31,6 +31,8 @@
     --focus: #3f5aa8;       /* hardest mode */
     --focus-dark: #2f4585;
     --focus-tint: #e3e8f4;
+    --climb: #a87204;       /* climbing mode */
+    --climb-dark: #855a03;
     --gold: #f2bd3a;
     --gold-tint: #fbf0d2;
 
@@ -99,6 +101,8 @@
   .btn.fast:active { background: var(--fast-dark); }
   .btn.focus { background: var(--focus); color: #fff; }
   .btn.focus:active { background: var(--focus-dark); }
+  .btn.climb { background: var(--climb); color: #fff; }
+  .btn.climb:active { background: var(--climb-dark); }
   .btn.ink { background: var(--ink); color: #fff; }
   .btn.outline { background: var(--surface); border: 1.5px solid var(--line-2); }
 
@@ -179,7 +183,7 @@
   .mode { border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
   .mode.calm { background: var(--calm-tint); }
   .mode.fast { background: var(--fast-tint); }
-  .mode-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .mode-icon { flex: none; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; }
   .mode.calm .mode-icon { background: var(--calm); }
   .mode.fast .mode-icon { background: var(--fast); }
   .mode.focus .mode-icon { background: var(--focus); }
@@ -230,6 +234,7 @@
   #play[data-mode="practice"] { --mode: var(--calm); --mode-tint: var(--calm-tint); }
   #play[data-mode="challenge"] { --mode: var(--fast); --mode-tint: var(--fast-tint); }
   #play[data-mode="hardest"] { --mode: var(--focus); --mode-tint: var(--focus-tint); }
+  #play[data-mode="climb"] { --mode: var(--climb); --mode-tint: var(--gold-tint); }
   .play-bar { display: flex; align-items: center; gap: 16px; }
   .play-bar .middle { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .play-bar .label { font-size: 15px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -488,6 +493,53 @@
     #play { --qclock: clamp(90px, min(30vw, 100dvh - 210px), 300px); --dial: clamp(140px, min(42vw, 100dvh - 84px), 360px); }
   }
 
+  /* ---------- Climbing ---------- */
+  .mode.climb { grid-column: 1 / -1; background: var(--gold-tint); gap: 18px; }
+  .mode.climb .mode-icon { background: var(--climb); }
+  .climb-head { display: flex; align-items: center; gap: 16px; }
+  .climb-head p { margin-top: 4px; }
+  .climb-rows { display: flex; flex-direction: column; gap: 10px; }
+  .climb-row {
+    background: var(--surface); border-radius: var(--r-md); padding: 14px 16px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 8px 16px;
+  }
+  .climb-row .btn { height: 52px; grid-column: 2; grid-row: 1 / span 3; }
+  .cr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .cr-top b { font-size: 18px; }
+  .cr-top span { font-size: 15px; font-weight: 700; color: #6e4f05; white-space: nowrap; }
+  .rungs { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px; }
+  .rungs i { height: 10px; border-radius: 3px; background: var(--none); }
+  .rungs i.done { background: var(--climb); }
+  .rungs i.now { background: var(--gold); }
+  .cr-now { font-size: 15px; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .cr-now > b { color: var(--ink); }
+  .cr-now .next { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--ink-3); }
+  .cr-now .next .icon { width: 14px; height: 14px; }
+  .items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .item {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 8px;
+    background: var(--paper); font-size: 14px; font-weight: 700; color: var(--ink);
+  }
+  .item.sits { background: var(--good-tint); color: var(--good); }
+  .item.fallen { background: var(--bad-tint); color: #9b2f1c; }
+  .dots { display: inline-flex; gap: 3px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+  .dots i.y { background: var(--good); }
+  .dots i.n { background: var(--bad); }
+  @media (max-width: 640px) {
+    .climb-row { grid-template-columns: minmax(0, 1fr); }
+    .climb-row .btn { grid-column: 1; grid-row: auto; }
+  }
+  .badge.up { background: var(--gold-tint); }
+  .badge.down { background: var(--paper); color: var(--ink-2); font-weight: 600; text-align: left; }
+  .badge.down svg { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+  .levelmap { display: flex; flex-direction: column; gap: 16px; }
+  .levelmap .rungs { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
+  .levelmap .rungs i { height: auto; aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-style: normal; font-size: clamp(10px, 1.8vw, 14px); font-weight: 700; color: var(--ink-3); }
+  .levelmap .rungs i.done { color: #fff; }
+  .levelmap .rungs i.now { color: #6e4f05; }
+
   /* ---------- Result ---------- */
   #result { justify-content: center; max-width: 720px; }
   .result-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 24px; }
@@ -568,6 +620,8 @@
   <symbol id="i-erase" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
@@ -609,6 +663,17 @@
   <div>
     <p class="eyebrow">Övning</p>
     <div class="modes">
+      <div class="mode climb" id="climbCard">
+        <div class="climb-head">
+          <div class="mode-icon"><svg class="icon"><use href="#i-stairs"/></svg></div>
+          <div>
+            <h3>Klättra</h3>
+            <p>Öva nivå för nivå. När varje tid på nivån sitter, tre rätt i rad, klättrar du upp. Varje sätt att svara har sin egen stege.</p>
+          </div>
+        </div>
+        <div class="climb-rows" id="climbRows"></div>
+      </div>
+
       <div class="mode calm">
         <div class="mode-icon"><svg class="icon"><use href="#i-leaf"/></svg></div>
         <h3>Lugn övning</h3>
@@ -732,6 +797,10 @@
     </div>
   </div>
   <div class="panel">
+    <p class="eyebrow">Nivåer</p>
+    <div class="levelmap" id="levelMap"></div>
+  </div>
+  <div class="panel">
     <p class="eyebrow">Svårast just nu</p>
     <div id="hardWrap"></div>
   </div>
@@ -775,6 +844,29 @@
   const STAT_NAME = { read: "Digital", set: "Analog", say: "Uttryck", h24: "Timme" };
   const levelOf = (m) => m === 0 ? "hel" : m === 30 ? "halv" : m === 15 || m === 45 ? "kvart" : m % 5 === 0 ? "fem" : "min";
 
+  // ---------- Levels to climb ----------
+  // Each answer type has its own ladder. A level adds new "items": minute positions ("45" = kvart i,
+  // "x20" = single minutes 21-24) or, at the top, hours of the afternoon and evening ("h15").
+  // An item sits when its last three first-try answers were right; a level is cleared when every
+  // item on it sits. An item has fallen when two of its last three answers were wrong.
+  const LADDER = [
+    { name: "Hel",                    items: ["00"] },
+    { name: "Halv",                   items: ["30"] },
+    { name: "Kvart över",             items: ["15"] },
+    { name: "Kvart i",                items: ["45"] },
+    { name: "Fem och tio över",       items: ["05", "10"] },
+    { name: "Tjugo över, tjugo i",    items: ["20", "40"] },
+    { name: "Tio i, fem i",           items: ["50", "55"] },
+    { name: "Fem i och över halv",    items: ["25", "35"] },
+    { name: "Minuter 1–19",           items: ["x00", "x05", "x10", "x15"] },
+    { name: "Minuter 21–39",          items: ["x20", "x25", "x30", "x35"] },
+    { name: "Minuter 41–59",          items: ["x40", "x45", "x50", "x55"] },
+    { name: "Eftermiddag 13–17",      items: ["h13", "h14", "h15", "h16", "h17"] },
+    { name: "Kväll 18–23",            items: ["h18", "h19", "h20", "h21", "h22", "h23"] }
+  ];
+  const FIRST_24H = LADDER.findIndex(l => l.items[0][0] === "h");
+  const CLIMB_KEEP = 6;     // results kept per item
+
   // ---------- Storage ----------
   // Saved results must survive every app update:
   //  - KEY never changes. A new data shape is handled by bumping SCHEMA and adding a step to migrate().
@@ -783,7 +875,7 @@
   //  - Before an upgrade, the previous data is copied to BACKUP_KEY.
   const KEY = "klockan.v1";
   const BACKUP_KEY = "klockan.backup";
-  const SCHEMA = 2;   // 1: original. 2: the "24-timmars" type merged into "read" (always a part of day, exact answer)
+  const SCHEMA = 3;   // 1: original. 2: the "24-timmars" type merged into "read" (always a part of day, exact answer). 3: climbing levels
   const defaults = () => ({
     schema: SCHEMA,
     levels: ["hel", "halv", "kvart"],
@@ -793,7 +885,8 @@
     time: 180,
     facts: {},     // fact key (see factKey) -> { r, w, last: [true,false,...], t: [answer ms, ...] }
     history: [],   // { date, levels, types, count, time, right, answered, used }
-    records: {}    // settingsKey -> { right, used }
+    records: {},   // settingsKey -> { right, used }
+    climb: cleanClimb(null, {})   // answer type -> { level, items: { item: [true,false,...] } }, see LADDER
   });
 
   const isNum = (x) => typeof x === "number" && isFinite(x);
@@ -828,12 +921,36 @@
     }
     out.history = Array.isArray(raw.history) ? raw.history.filter(h => h && typeof h === "object" && Array.isArray(h.levels)) : [];
     out.records = raw.records && typeof raw.records === "object" ? raw.records : {};
+    out.climb = cleanClimb(raw.climb, out.facts);
     // Schema steps go here, e.g. if ((raw.schema || 1) < 3) { ... }
     // 1 -> 2: the "h24" task type is now part of "read". Whoever practised 24-hour time keeps practising it.
     if ((isNum(raw.schema) ? raw.schema : 1) < 2 && Array.isArray(raw.types) && raw.types.includes("h24") && !out.types.includes("read")) {
       out.types = ["read", ...out.types];
     }
     out.schema = Math.max(SCHEMA, isNum(raw.schema) ? raw.schema : 1);
+    return out;
+  }
+  // Validates the climbing data per answer type. A type without data starts from the statistics the
+  // app already has, so a child who has practised a lot does not start from the bottom.
+  function cleanClimb(raw, facts) {
+    const out = raw && typeof raw === "object" ? Object.assign({}, raw) : {};   // keep unknown fields
+    for (const t of TYPE_IDS) {
+      const c = raw && raw[t] && typeof raw[t] === "object" ? raw[t] : null;
+      const o = c ? Object.assign({}, c) : {};
+      o.items = {};
+      if (c && c.items && typeof c.items === "object") {
+        for (const [k, v] of Object.entries(c.items)) if (Array.isArray(v)) o.items[k] = v.filter(x => typeof x === "boolean").slice(-CLIMB_KEEP);
+      }
+      o.level = c && Number.isInteger(c.level) && c.level >= 0 && c.level <= LADDER.length ? c.level : 0;
+      if (!c) {
+        for (const l of LADDER) for (const k of l.items) {
+          const f = k[0] !== "h" && facts[`${t}:${k}`];
+          if (f && f.last && f.last.length) o.items[k] = f.last.slice(-CLIMB_KEEP);
+        }
+        while (o.level < LADDER.length && levelCleared(o, o.level)) o.level++;   // placement
+      }
+      out[t] = o;
+    }
     return out;
   }
   function load() {
@@ -998,6 +1115,7 @@
       : !store.prompts.length && needPrompts() ? "Välj hur frågan ska visas: som klocka, i ord eller båda."
       : `Du övar på ${listWords(LEVELS.filter(l => store.levels.includes(l.id)).map(l => l.name.toLowerCase()))}.`;
     renderHardCard();
+    renderClimb();
     const rec = store.records[settingsKey()];
     $("recordLine").innerHTML = rec && ok
       ? `<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Rekord: ${rec.right} rätt på ${fmtTime(rec.used)}` : "";
@@ -1091,6 +1209,7 @@
   // Records one answer. Digital answers are split: the minute position counts as right if the clock was
   // read right, and only then is the hour scored on whether it was converted to 24-hour time.
   function recordAnswer(q, res, ms = null) {
+    climbRecord(q, res);
     if (q.type !== "read") {
       record(minuteFact(q), res.read, res.ok ? ms : null);
       // No time on the hour: setting hands or building words takes longer than typing hh:mm,
@@ -1101,6 +1220,140 @@
     record(minuteFact(q), res.read, res.ok ? ms : null);
     if (res.read) record(hourFact(q), res.ok, res.ok ? ms : null);
   }
+  // ---------- Climbing ----------
+  function itemState(c, k) {
+    const r = (c.items[k] || []).slice(-3);
+    if (r.length === 3 && r.every(Boolean)) return "sits";
+    if (r.filter(x => !x).length >= 2) return "fallen";
+    return "practice";
+  }
+  function levelCleared(c, L) { return LADDER[L].items.every(k => itemState(c, k) === "sits"); }
+  const itemKey = (m) => (m % 5 ? "x" : "") + pad(Math.floor(m / 5) * 5);
+  function itemLabel(k) {
+    if (k[0] === "h") return `${k.slice(1)}:xx`;
+    if (k[0] === "x") { const s = +k.slice(1); return `:${pad(s + 1)}–:${pad(s + 4)}`; }
+    return SLOT_NAME[+k];
+  }
+  // Every first-try answer, in every mode, counts towards the ladder of its answer type
+  function climbRecord(q, res) {
+    const c = store.climb[q.type];
+    if (!c) return;
+    const push = (k, ok) => { c.items[k] = [...(c.items[k] || []), ok].slice(-CLIMB_KEEP); };
+    push(itemKey(q.m), res.read);
+    // The hour only counts when the 24-hour time had to be worked out
+    if (q.H >= 13 && (q.type === "read" || res.conv) && res.read) push("h" + q.H, res.ok);
+  }
+  // Moves up past every cleared level. If nothing was cleared, moves down one level when most of
+  // the level below has fallen (two of the last three answers wrong), so it gets practised again.
+  function updateClimb(t) {
+    const c = store.climb[t], from = c.level;
+    while (c.level < LADDER.length && levelCleared(c, c.level)) c.level++;
+    if (c.level === from && c.level > 0) {
+      const below = LADDER[c.level - 1].items;
+      if (below.filter(k => itemState(c, k) === "fallen").length * 2 > below.length) c.level--;
+    }
+    return { t, from, to: c.level };
+  }
+  // Checks every ladder after a session and returns badges for the result screen
+  function levelBadges() {
+    let up = false;
+    const changes = TYPE_IDS.map(updateClimb).filter(x => x.to !== x.from);
+    const html = changes.map(x => {
+      const name = TYPES.find(t => t.id === x.t).name;
+      if (x.to > x.from) {
+        up = true;
+        const what = x.to >= LADDER.length ? "alla nivåer klara!" : `nivå ${x.to + 1}, ${LADDER[x.to].name.toLowerCase()}`;
+        return `<div class="badge up"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>${name}: ${x.to - x.from > 1 ? `${x.to - x.from} nya nivåer, ` : "ny nivå, "}${what}</div>`;
+      }
+      return `<div class="badge down"><svg viewBox="0 0 24 24"><use href="#i-down"/></svg>${name}: tillbaka till nivå ${x.to + 1}, ${LADDER[x.to].name.toLowerCase()}. Öva lite till, så klättrar du snart upp igen.</div>`;
+    }).join("");
+    save();
+    return { html, up, changes };
+  }
+  const dotsHtml = (c, k) => `<span class="dots">${[0, 1, 2].map(i => {
+    const r = (c.items[k] || []).slice(-3); const v = r[i - (3 - r.length)];
+    return `<i class="${v === true ? "y" : v === false ? "n" : ""}"></i>`; }).join("")}</span>`;
+  const itemsHtml = (c, L) => LADDER[L].items.map(k =>
+    `<span class="item ${itemState(c, k)}">${itemLabel(k)}${dotsHtml(c, k)}</span>`).join("");
+
+  // A climbing session: 10 questions, mostly on the current level, some repetition from levels below
+  // (fallen and unsure items first). At the top every level is repeated.
+  const CLIMB_N = 10, CLIMB_REVIEW = 3;
+  function climbItem(c) {
+    const L = c.level, top = L >= LADDER.length;
+    const cur = top ? LADDER.flatMap(l => l.items) : LADDER[L].items;
+    const below = top ? [] : LADDER.slice(0, L).flatMap(l => l.items);
+    const weight = (k) => ({ fallen: 4, practice: 2, sits: 1 })[itemState(c, k)];
+    const pickWeighted = (list) => {
+      const total = list.reduce((a, k) => a + weight(k), 0);
+      let r = Math.random() * total;
+      for (const k of list) { r -= weight(k); if (r < 0) return k; }
+      return list[list.length - 1];
+    };
+    // Current level: every item in turn, those that do not sit yet a bit more often
+    const nCur = below.length ? CLIMB_N - CLIMB_REVIEW : CLIMB_N;
+    const items = [];
+    const round = shuffle([...cur]);
+    for (let i = 0; i < nCur; i++) items.push(i < round.length ? round[i] : pickWeighted(cur));
+    for (let i = 0; i < CLIMB_N - nCur; i++) items.push(pickWeighted(below));
+    shuffle(items);
+    // Avoid the same item twice in a row where possible
+    for (let i = 1; i < items.length; i++) if (items[i] === items[i - 1]) {
+      const j = items.findIndex((x, n) => n > i && x !== items[i]);
+      if (j > 0) [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }
+  function climbTask(t, c, k, avoidH) {
+    const minuteKeys = LADDER.slice(0, FIRST_24H).flatMap(l => l.items)
+      .filter((x, i, all) => c.level >= FIRST_24H || LADDER.findIndex(l => l.items.includes(x)) < c.level);
+    let H, m;
+    if (k[0] === "h") {
+      H = +k.slice(1);
+      const mk = minuteKeys[rand(minuteKeys.length)] || "00";
+      m = mk[0] === "x" ? +mk.slice(1) + 1 + rand(4) : +mk;
+    } else {
+      m = k[0] === "x" ? +k.slice(1) + 1 + rand(4) : +k;
+      // Before the 24-hour levels only times up to 12:59 are used, so 24-hour time does not get in the way
+      do H = c.level >= FIRST_24H ? rand(24) : 1 + rand(12); while (avoidH != null && H % 12 === avoidH % 12);
+    }
+    const h = H % 12 || 12;
+    const r = Math.random();
+    const prompts = store.prompts.length ? store.prompts : PROMPT_IDS;
+    let prompt;
+    if (t === "read") prompt = prompts.length === 2 ? (r < 0.6 ? "clock" : "words") : prompts[0] === "clock" ? "clock" : "words";
+    else if (t === "set") prompt = prompts.length === 2 ? (r < 0.5 ? "digital" : "words") : prompts[0] === "clock" ? "digital" : "words";
+    else prompt = r < 0.5 ? "clock" : "digital";
+    // An hour item needs a digital time to convert when answering with the analog clock or words
+    if (k[0] === "h" && t !== "read") prompt = "digital";
+    return { f: { type: t, s: Math.floor(m / 5) * 5, x: m % 5 !== 0 }, type: t, h, m, H, prompt, item: k };
+  }
+  function startClimb(t) {
+    const c = store.climb[t];
+    game = {
+      mode: "climb", climbType: t, startLevel: c.level, levels: [...LEVEL_IDS], queue: [], right: 0, wrong: 0, streak: 0,
+      tries: 0, mustType: false, total: CLIMB_N, asked: 0, today: new Map(),
+      plan: climbItem(c), dealer: { draw: () => null, seen() {} }
+    };
+    show("play"); nextQuestion();
+  }
+
+  function renderClimb() {
+    $("climbRows").innerHTML = TYPES.map(t => {
+      const c = store.climb[t.id], L = c.level, top = L >= LADDER.length;
+      const rungs = LADDER.map((_, i) => `<i class="${i < L ? "done" : i === L ? "now" : ""}"></i>`).join("");
+      const now = top ? `<b>Alla nivåer klara!</b> Repetera för att hålla allt i form.`
+        : `<b>${LADDER[L].name}</b><span class="items">${itemsHtml(c, L)}</span>`
+          + (L + 1 < LADDER.length ? `<span class="next"><svg class="icon"><use href="#i-lock"/></svg>Sedan: ${LADDER[L + 1].name.toLowerCase()}</span>` : "");
+      return `<div class="climb-row">
+        <div class="cr-top"><b>${t.name}</b><span>${top ? "Mästare" : `Nivå ${L + 1} av ${LADDER.length}`}</span></div>
+        <div class="rungs">${rungs}</div>
+        <div class="cr-now">${now}</div>
+        <button class="btn climb" data-climb="${t.id}">${top ? "Repetera" : "Klättra"}</button></div>`;
+    }).join("");
+    $("climbRows").querySelectorAll("[data-climb]").forEach(b => { b.onclick = () => startClimb(b.dataset.climb); });
+  }
+
   function record(f, ok, ms = null) {
     const k = factKey(f);
     const s = store.facts[k] || (store.facts[k] = { r: 0, w: 0, last: [] });
@@ -1263,7 +1516,8 @@
     };
   }
   // Read-only hooks for the automated tests
-  window.__klockan = { makeDealer, allFacts, factKey, analyse, hardestSet, says, store, game: () => game, setT: () => setT };
+  window.__klockan = { makeDealer, allFacts, factKey, analyse, hardestSet, says, store, game: () => game, setT: () => setT,
+                       LADDER, itemState, climbItem, updateClimb };
 
   // ---------- Game state ----------
   let game = null;
@@ -1330,6 +1584,11 @@
       game.dealer.seen(q.f);
       return Object.assign({}, q, { prompt: q.prompt });
     }
+    if (game.mode === "climb") {
+      const c = store.climb[game.climbType];
+      const k = game.plan.shift() || climbItem(c)[0];
+      return climbTask(game.climbType, c, k, game.q && game.q.h);
+    }
     const f = game.dealer.draw();
     game.dealer.seen(f);
     return makeTask(f, game.levels, game.q && game.q.h, store.prompts.length ? store.prompts : PROMPT_IDS);
@@ -1337,7 +1596,7 @@
 
   function nextQuestion() {
     if (game.mode !== "challenge") {
-      if (game.mode === "hardest" && game.asked >= game.total) return endPractice();
+      if ((game.mode === "hardest" || game.mode === "climb") && game.asked >= game.total) return endPractice();
       game.asked = (game.asked || 0) + 1;
       game.tries = 0; game.mustType = false;
       showQuestion(pickPractice());
@@ -1408,10 +1667,11 @@
     const s = $("statsLine"), bar = $("progressBar");
     $("play").dataset.mode = game.mode;
     if (game.mode !== "challenge") {
-      const hard = game.mode === "hardest";
+      const hard = game.mode === "hardest" || game.mode === "climb";
       bar.style.display = hard ? "" : "none";
       bar.firstElementChild.style.width = hard ? `${((game.asked - 1) / game.total) * 100}%` : "0";
-      $("progressLabel").textContent = hard ? `Uppgift ${game.asked} av ${game.total}` : "";
+      const lvl = game.mode === "climb" && game.startLevel < LADDER.length ? `Nivå ${game.startLevel + 1}, ${LADDER[game.startLevel].name} · ` : "";
+      $("progressLabel").textContent = hard ? `${lvl}Uppgift ${game.asked} av ${game.total}` : "";
       s.innerHTML = (game.streak >= 3 ? `<span class="stat streak"><b>${game.streak}</b> i rad</span>` : "")
         + `<span class="stat good"><b>${game.right}</b> rätt</span><span class="stat bad"><b>${game.wrong}</b> fel</span>`;
     } else {
@@ -1608,16 +1868,18 @@
     const timeUp = game.answered < game.total;
     const pct = game.right / game.total;
     const msg = pct === 1 ? "Alla rätt!" : pct >= .8 ? "Riktigt bra jobbat!" : pct >= .5 ? "Bra kämpat!" : "Bra att du övar!";
+    const lv = levelBadges();
     renderHero(game.right, game.total, "var(--fast)", msg,
       timeUp ? `Tiden tog slut efter ${game.answered} av ${game.total} uppgifter.` : `Klar på ${fmtTime(Math.round(used))} av ${fmtTime(game.time)}.`,
-      isRecord && prev ? `<div class="badge"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Nytt rekord</div>` : "");
+      (isRecord && prev ? `<div class="badge"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Nytt rekord</div>` : "") + lv.html);
     $("mistakes").innerHTML = game.mistakes.map(x =>
       `<div class="mistake">${clockMarkup(target12(x.q), { mini: true })}<span>${x.q.type === "say" && x.q.prompt === "digital" ? digitalText(x.q) + " = " : ""}${answerText(x.q)}</span><s>${x.given}</s></div>`).join("");
     $("mistakesTitle").textContent = "Öva lite mer på";
     $("mistakesCard").style.display = game.mistakes.length ? "" : "none";
     $("again").onclick = startChallenge;
+    $("again").textContent = "Spela igen";
     show("result");
-    if (pct >= .8) confetti();
+    if (pct >= .8 || lv.up) confetti();
   }
 
   function endPractice() {
@@ -1625,11 +1887,22 @@
     game = null;
     if (!g || g.right + g.wrong === 0) return goHome();
     const total = g.right + g.wrong;
-    const hard = g.mode === "hardest";
-    renderHero(g.right, total, hard ? "var(--focus)" : "var(--calm)",
-      g.wrong === 0 ? "Alla rätt direkt!" : hard ? "Bra tränat!" : "Bra övat!",
-      `${g.right} av ${total} rätt på första försöket.`, "");
-    if (hard) {
+    const hard = g.mode === "hardest", climb = g.mode === "climb";
+    const lv = levelBadges();
+    // Climbing up on this ladder is the big news of the session
+    const mine = climb && lv.changes.find(x => x.t === g.climbType && x.to > x.from);
+    const reached = mine && (mine.to >= LADDER.length ? "Du har klarat alla nivåer!" : `Du har klättrat till nivå ${mine.to + 1}: ${LADDER[mine.to].name.toLowerCase()}.`);
+    renderHero(g.right, total, hard ? "var(--focus)" : climb ? "var(--climb)" : "var(--calm)",
+      mine ? "Ny nivå!" : g.wrong === 0 ? "Alla rätt direkt!" : hard ? "Bra tränat!" : climb ? "Bra klättrat!" : "Bra övat!",
+      mine ? `${reached} ${g.right} av ${total} rätt på första försöket.` : `${g.right} av ${total} rätt på första försöket.`, lv.html);
+    if (climb) {
+      // Where the child is now on this ladder, item by item
+      const c = store.climb[g.climbType], L = c.level, name = TYPES.find(t => t.id === g.climbType).name;
+      $("mistakesTitle").textContent = L >= LADDER.length ? `${name}: alla nivåer klara` : `${name}, nivå ${L + 1}: ${LADDER[L].name}`;
+      $("mistakes").innerHTML = L >= LADDER.length ? `<p class="empty-note">Snyggt! Fortsätt repetera så att allt sitter kvar.</p>`
+        : `<div class="items">${itemsHtml(c, L)}</div><p class="stats-note">En tid sitter när du har svarat rätt på den tre gånger i rad. När alla tider på nivån sitter går du upp.</p>`;
+      $("mistakesCard").style.display = "";
+    } else if (hard) {
       // How each of the hard facts went today
       $("mistakesTitle").textContent = "Så gick det med dina svåraste";
       $("mistakes").innerHTML = g.focus.filter(f => g.today.has(factKey(f))).map(f => {
@@ -1638,9 +1911,10 @@
       }).join("");
       $("mistakesCard").style.display = "";
     } else $("mistakesCard").style.display = "none";
-    $("again").onclick = hard ? startHardest : startPractice;
+    $("again").onclick = climb ? () => startClimb(g.climbType) : hard ? startHardest : startPractice;
+    $("again").textContent = climb ? "Klättra vidare" : "Spela igen";
     show("result");
-    if (hard && total >= 10 && g.wrong === 0) confetti();
+    if ((hard && total >= 10 && g.wrong === 0) || lv.up) confetti();
   }
 
   function renderHero(value, total, color, title, text, extra) {
@@ -1666,7 +1940,7 @@
   function confetti() {
     const c = document.createElement("div");
     c.className = "confetti";
-    const colors = ["#2c7a5b", "#dd5434", "#f2bd3a", "#3f5aa8", "#1b1a19"];
+    const colors = ["#2c7a5b", "#dd5434", "#f2bd3a", "#3f5aa8", "#a87204", "#1b1a19"];
     for (let i = 0; i < 40; i++) {
       const s = document.createElement("i");
       s.style.background = colors[rand(colors.length)];
@@ -1846,6 +2120,11 @@
     $("overview").innerHTML = html;
 
     renderHardStats();
+    $("levelMap").innerHTML = TYPES.map(t => {
+      const L = store.climb[t.id].level;
+      return `<div><p class="ov-title">${t.name} <span>${L >= LADDER.length ? "alla nivåer klara" : `nivå ${L + 1}: ${LADDER[L].name.toLowerCase()}`}</span></p>`
+        + `<div class="rungs">${LADDER.map((l, i) => `<i class="${i < L ? "done" : i === L ? "now" : ""}" title="${l.name}">${i + 1}</i>`).join("")}</div></div>`;
+    }).join("");
     const h = $("historyWrap");
     if (!store.history.length) { h.innerHTML = `<p class="empty-note">Inga utmaningar ännu.</p>`; return; }
     const rows = store.history.slice(0, 10).map(x => {
@@ -1889,6 +2168,7 @@
   $("resetAll").onclick = () => {
     if (!confirm("Vill du verkligen nollställa all statistik och alla rekord?")) return;
     store.facts = {}; store.history = []; store.records = {};
+    store.climb = cleanClimb(null, {});
     save(); renderStats();
   };
 
