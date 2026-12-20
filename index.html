@@ -1135,9 +1135,13 @@
   // `extras(f)` = how many extra cards a fact gets (used to repeat hard facts a bit more).
   // When drawing, it avoids facts seen in the last few questions and, when possible,
   // a fact like the previous one (same minute position in another task type).
+  // Among the allowed cards it takes one for the clock (digital or analog) that has had the fewest
+  // questions so far, so both clocks get equally many questions even in a short session.
   function makeDealer(facts, extras = () => 0) {
     let deck = [];
     const history = [];
+    const dealt = { read: 0, set: 0 };
+    const clock = (f) => f.type === "set" ? "set" : "read";
     const gap = Math.min(4, Math.floor(facts.length / 2));
     // Adds one shuffled round to the end of the deck
     const refill = () => {
@@ -1151,15 +1155,25 @@
         const prev = history[history.length - 1];
         const recent = new Set(history.slice(-gap).map(factKey));
         const fresh = (f) => !recent.has(factKey(f));
+        // First allowed card (the deck is shuffled). If one clock is behind, its card comes first,
+        // so the clocks never differ by more than one question but their order is not predictable.
+        // When they are level, either clock is equally likely to come next.
+        const behind = dealt.read < dealt.set ? "read" : dealt.set < dealt.read ? "set" : Math.random() < 0.5 ? "read" : "set";
+        const first = (ok) => {
+          const i = behind ? deck.findIndex(f => ok(f) && clock(f) === behind) : -1;
+          return i >= 0 ? i : deck.findIndex(ok);
+        };
         const pick = () => {
-          const i = deck.findIndex(f => fresh(f) && !(prev && alike(f, prev)));
-          return i >= 0 ? i : deck.findIndex(fresh);
+          const i = first(f => fresh(f) && !(prev && alike(f, prev)));
+          return i >= 0 ? i : first(fresh);
         };
         let i = pick();
         // Only recent cards left (a small deck with extra cards): borrow from the next round
         if (i < 0) { refill(); i = pick(); }
         if (i < 0) i = 0;
-        return deck.splice(i, 1)[0];
+        const f = deck.splice(i, 1)[0];
+        dealt[clock(f)]++;
+        return f;
       },
       seen(f) { history.push(f); if (history.length > 10) history.shift(); }
     };

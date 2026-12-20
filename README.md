@@ -46,7 +46,7 @@ Uteliggare filtreras bort på tre sätt:
 Passet består av upp till 10 tydligt svåra uppgifter. En svår timme ger digitala frågor på just den timmen. Finns det färre än 5 fylls det på med de näst svåraste. De allra svåraste får extra kort i leken. Under "Resultat" finns en tabell över de svåraste uppgifterna med antal fel och svarstid.
 
 ### Hur uppgifterna slumpas
-Uppgifterna delas ut som en blandad kortlek: varje uppgift kommer en gång per varv innan någon upprepas. Samma uppgift kommer aldrig inom de senaste fyra frågorna (i små kortlekar inom de senaste två). Om det går undviks två frågor i rad med samma minutläge, och samma timme (på urtavlan) kommer inte två gånger i rad.
+Uppgifterna delas ut som en blandad kortlek: varje uppgift kommer en gång per varv innan någon upprepas. Är båda klockorna valda får de lika många frågor, även i ett kort pass: skillnaden är aldrig mer än en fråga, och efter ett jämnt antal frågor är det exakt lika många. Ordningen är ändå slumpad, så det blir inte strikt varannan. Samma uppgift kommer aldrig inom de senaste fyra frågorna (i små kortlekar inom de senaste två). Om det går undviks två frågor i rad med samma minutläge, och samma timme (på urtavlan) kommer inte två gånger i rad.
 
 Under "Resultat" finns en färgkodad översikt per klocka och minutläge, plus dygnets 24 timmar. Den motsvarar 10×10-tabellen i gångerappen. Där finns också tabellen "Svårast just nu" och en lista med de senaste tidsutmaningarna.
 
