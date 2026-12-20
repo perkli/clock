@@ -160,14 +160,15 @@
   .level .clock { width: 40px; height: 40px; }
   .level b { font-size: 18px; font-weight: 700; white-space: nowrap; }
   .types-head { margin: 22px 0 0; }
-  .types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .types.prompts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .type { padding: 14px 16px; text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .type b { font-size: 18px; font-weight: 700; color: inherit; white-space: nowrap; }
   .type span { font-size: 14px; color: var(--ink-3); }
   .type[aria-pressed="true"] span { color: #cfcac2; }
   .type[aria-pressed="false"] b { color: var(--ink-2); }
   @media (max-width: 640px) {
-    .types { grid-template-columns: 1fr; gap: 6px; }
+    .types, .types.prompts { grid-template-columns: 1fr; gap: 6px; }
     .type { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 16px; }
     .type span { text-align: right; }
   }
@@ -302,6 +303,34 @@
 
   .answer-pane { flex: none; width: 100%; display: flex; justify-content: center; }
   #play[data-kind="type"] .setter, #play[data-kind="set"] .keypad, #play[data-kind="set"] #answer { display: none; }
+  #play[data-kind="say"] .setter, #play[data-kind="say"] .keypad, #play[data-kind="say"] #answer { display: none; }
+  #play:not([data-kind="say"]) .wordpad, #play:not([data-kind="say"]) #phrase { display: none; }
+
+  /* Building the words */
+  .phrase {
+    font-size: clamp(24px, min(7vw, 5.4dvh), 50px); font-weight: 800; line-height: 1.15;
+    min-height: 1.75em; min-width: 5em; max-width: 100%; padding: .2em .5em;
+    border-radius: 18px; background: var(--surface); border: 3px solid var(--line-2);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 .3em;
+    transition: border-color .12s, background .12s, color .12s;
+  }
+  .phrase .cur { color: var(--mode); animation: blink 1.1s steps(1) infinite; }
+  .phrase.typing { border-color: var(--ink); }
+  .phrase.right { border-color: var(--good); background: var(--good); color: #fff; }
+  .phrase.wrong { border-color: var(--bad); background: var(--bad-tint); color: var(--bad); }
+  .wordpad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 540px; }
+  .wkey {
+    height: clamp(42px, 7.2dvh, 72px); border-radius: var(--r-md); min-width: 0;
+    background: var(--surface); border: 1.5px solid var(--line);
+    font-size: 26px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .06s, transform .06s;
+  }
+  .wkey:active { transform: scale(.97); filter: brightness(.95); }
+  .wkey.word { background: var(--mode-tint); border-color: var(--mode-tint); font-size: 19px; font-weight: 700; }
+  .wkey.erase { color: var(--ink-2); }
+  .wkey.erase .icon { width: 28px; height: 28px; stroke-width: 1.8; }
+  .wkey.ok { grid-column: 1 / -1; background: var(--mode); border-color: var(--mode); color: #fff; font-size: 22px; font-weight: 700; }
 
   .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 480px; }
   .key {
@@ -336,6 +365,10 @@
     .play-main { flex-direction: row; align-items: center; gap: clamp(20px, 4vw, 48px); }
     .answer-pane { width: auto; }
     .keypad { width: clamp(220px, 34vw, 380px); }
+    .wordpad { width: clamp(300px, 46vw, 520px); }
+    .wkey { height: clamp(34px, calc((100dvh - 170px) / 5), 72px); }
+    .wkey.word { font-size: clamp(12px, 1.8vw, 19px); }
+    .phrase { font-size: clamp(20px, min(3.6vw, 7dvh), 44px); }
     .key { height: clamp(38px, calc((100dvh - 150px) / 4), 84px); }
     #play[data-kind="set"] .answer-pane { flex: 1; }
     #play[data-kind="set"] .question-wrap { flex: 0 1 34%; }
@@ -396,6 +429,9 @@
     .key { font-size: 26px; border-radius: 12px; }
     .key.ok { font-size: 20px; }
     .key.erase .icon { width: 26px; height: 26px; }
+    .wordpad { gap: 6px; }
+    .wkey { font-size: 22px; border-radius: 12px; }
+    .wkey.word { font-size: clamp(12px, 3.9vw, 16px); }
     .set-steppers { gap: 8px; }
     .set-steppers .stepper { height: 46px; }
     .set-steppers .stepper button { width: 44px; }
@@ -426,6 +462,8 @@
   @media (orientation: portrait) and (max-height: 700px) {
     #play { --qclock: clamp(100px, min(56vw, 24dvh), 300px); --dial: clamp(140px, min(76vw, 40dvh), 360px); }
     .key { height: clamp(40px, 7dvh, 60px); }
+    .wkey { height: clamp(38px, 6.6dvh, 56px); }
+    .phrase { font-size: clamp(20px, 4.6dvh, 36px); }
     .tag { font-size: 15px; padding: 3px 12px; }
     .answer-box { font-size: clamp(30px, 6.6dvh, 50px); }
     .question-wrap { gap: 6px; }
@@ -438,7 +476,7 @@
     .icon-btn { width: 40px; height: 40px; }
     .stat { height: 36px; }
     .bar, .play-bar { min-height: 40px; }
-    .keypad { gap: 6px; }
+    .keypad, .wordpad { gap: 6px; }
     .question-wrap { gap: 6px; }
     .ask { font-size: 14px; }
     .feedback { font-size: 15px; }
@@ -636,10 +674,12 @@
       <p class="ask" id="ask"></p>
       <div class="prompt" id="prompt"></div>
       <div class="answer-box" id="answer"></div>
+      <div class="phrase" id="phrase"></div>
       <div class="feedback" id="feedback"></div>
     </div>
     <div class="answer-pane">
       <div class="keypad" id="keypad"></div>
+      <div class="wordpad" id="wordpad"></div>
       <div class="setter">
         <div class="dial" id="dial"></div>
         <div class="set-side">
@@ -720,18 +760,19 @@
   // Task types are named after how the child answers. Internal ids stay "read"/"set" so saved data keeps working.
   const TYPES = [
     { id: "read", name: "Digital klocka", short: "Digital", desc: "Skriv tiden med siffror" },
-    { id: "set",  name: "Analog klocka",  short: "Analog",  desc: "Ställ visarna" }
+    { id: "set",  name: "Analog klocka",  short: "Analog",  desc: "Ställ visarna" },
+    { id: "say",  name: "Uttryck",        short: "Uttryck", desc: "Pussla ihop orden" }
   ];
   const LEVEL_IDS = LEVELS.map(l => l.id), TYPE_IDS = TYPES.map(t => t.id);
   // Statistics also keep one entry per hour of the day ("h24"), for converting to 24-hour time
-  const STAT_TYPES = ["read", "set", "h24"];
+  const STAT_TYPES = ["read", "set", "say", "h24"];
   // How the question is shown: a clock (analog for a digital answer, digital for an analog answer) or words
   const PROMPTS = [
     { id: "clock", name: "Klocka",  desc: "Analog eller digital tid" },
-    { id: "words", name: "Uttryck", desc: "Till exempel kvart i fem" }
+    { id: "words", name: "I ord",   desc: "Till exempel kvart i fem" }
   ];
   const PROMPT_IDS = PROMPTS.map(x => x.id);
-  const STAT_NAME = { read: "Digital", set: "Analog", h24: "Timme" };
+  const STAT_NAME = { read: "Digital", set: "Analog", say: "Uttryck", h24: "Timme" };
   const levelOf = (m) => m === 0 ? "hel" : m === 30 ? "halv" : m === 15 || m === 45 ? "kvart" : m % 5 === 0 ? "fem" : "min";
 
   // ---------- Storage ----------
@@ -767,7 +808,7 @@
     if ("t" in f) out.t = numList(f.t);
     return out;
   }
-  const FACT_RE = /^(read|set):x?\d\d$|^h24:\d\d$/;
+  const FACT_RE = /^(read|set|say):x?\d\d$|^h24:\d\d$/;
   function migrate(raw) {
     const d = defaults();
     if (!raw || typeof raw !== "object") return d;
@@ -782,6 +823,7 @@
       for (const [k, f] of Object.entries(raw.facts)) {
         const c = cleanFact(f);
         if (c && FACT_RE.test(k)) out.facts[k] = c;
+        else if (f && typeof f === "object") out.facts[k] = f;   // unknown kind (newer version): keep as is
       }
     }
     out.history = Array.isArray(raw.history) ? raw.history.filter(h => h && typeof h === "object" && Array.isArray(h.levels)) : [];
@@ -940,7 +982,9 @@
   function listWords(xs) { return xs.length === 1 ? xs[0] : xs.slice(0, -1).join(", ") + " och " + xs[xs.length - 1]; }
 
   const settingsKey = () => `${store.levels.join(",")}|${store.types.join(",")}|${store.prompts.join(",")}|${store.count}|${store.time}`;
-  const canPlay = () => store.levels.length > 0 && store.types.length > 0 && store.prompts.length > 0;
+  // "Uttryck" is always asked from a clock, so the question format only matters for the other two
+  const needPrompts = () => store.types.some(t => t !== "say");
+  const canPlay = () => store.levels.length > 0 && store.types.length > 0 && (store.prompts.length > 0 || !needPrompts());
 
   function renderHome() {
     renderPickers();
@@ -950,8 +994,8 @@
     $("startPractice").disabled = !ok;
     $("startChallenge").disabled = !ok;
     $("pickHint").textContent = !store.levels.length ? "Välj minst en nivå för att börja."
-      : !store.types.length ? "Välj hur du vill svara: med en digital eller en analog klocka."
-      : !store.prompts.length ? "Välj hur frågan ska visas: som klocka, som uttryck eller båda."
+      : !store.types.length ? "Välj hur du vill svara: med en digital klocka, en analog klocka eller ett uttryck."
+      : !store.prompts.length && needPrompts() ? "Välj hur frågan ska visas: som klocka, i ord eller båda."
       : `Du övar på ${listWords(LEVELS.filter(l => store.levels.includes(l.id)).map(l => l.name.toLowerCase()))}.`;
     renderHardCard();
     const rec = store.records[settingsKey()];
@@ -997,7 +1041,7 @@
   const minutesFor = (levels) => Array.from({ length: 60 }, (_, m) => m).filter(m => levels.includes(levelOf(m)));
   function allFacts(levels = store.levels, types = store.types) {
     const list = [];
-    for (const type of ["read", "set"]) {
+    for (const type of TYPE_IDS) {
       if (!types.includes(type)) continue;
       for (let s = 0; s < 60; s += 5) if (levels.includes(levelOf(s))) list.push({ type, s, x: false });
       if (levels.includes("min")) for (let s = 0; s < 60; s += 5) list.push({ type, s, x: true });
@@ -1010,7 +1054,7 @@
   // An "h24" fact (only dealt in "Mina svåraste") is a digital question at that hour.
   function makeTask(f, levels, avoidH, prompts = PROMPT_IDS) {
     let H, m;
-    const type = f.type === "set" ? "set" : "read";
+    const type = f.type === "h24" ? "read" : f.type;
     if (f.type === "h24") {
       H = f.H;
       const ms = minutesFor(levels.length ? levels : LEVEL_IDS);
@@ -1025,12 +1069,16 @@
     // The child chooses on the home screen whether clocks, words or both are used.
     const clock = type === "read" ? "clock" : "digital";
     const both = prompts.includes("clock") && prompts.includes("words");
-    const prompt = both ? (r < (type === "read" ? 0.6 : 0.5) ? clock : "words") : prompts.includes("words") ? "words" : clock;
+    let prompt = both ? (r < (type === "read" ? 0.6 : 0.5) ? clock : "words") : prompts.includes("words") ? "words" : clock;
+    // Answering with words: the question is always a clock, analog or digital (24-hour)
+    if (type === "say") prompt = r < 0.5 ? "clock" : "digital";
     return { f, type, h, m, H, prompt };
   }
   const target12 = (q) => (q.h % 12) * 60 + q.m;          // 0..719
-  // 24-hour unless the question was words for the analog clock (no part of day there)
-  const answerText = (q) => `${pad(q.type === "set" && q.prompt !== "digital" ? q.h : q.H)}:${pad(q.m)}`;
+  // 24-hour unless the question was words for the analog clock (no part of day there). Words for "say".
+  const answerText = (q) => q.type === "say" ? cap(says(q.h, q.m))
+    : `${pad(q.type === "set" && q.prompt !== "digital" ? q.h : q.H)}:${pad(q.m)}`;
+  const digitalText = (q) => `${pad(q.H)}:${pad(q.m)}`;
   const saysFull = (q) => q.type === "read" ? `${says(q.h, q.m)} ${dayPart(q.H)}` : says(q.h, q.m);
   // The facts an answer is recorded on: the minute position, and for digital answers also the hour
   const minuteFact = (q) => ({ type: q.type, s: Math.floor(q.m / 5) * 5, x: q.m % 5 !== 0 });
@@ -1043,9 +1091,10 @@
   // Records one answer. Digital answers are split: the minute position counts as right if the clock was
   // read right, and only then is the hour scored on whether it was converted to 24-hour time.
   function recordAnswer(q, res, ms = null) {
-    if (q.type === "set") {
+    if (q.type !== "read") {
       record(minuteFact(q), res.read, res.ok ? ms : null);
-      // No time on the hour: setting hands takes longer than typing, and hour times are compared with typing
+      // No time on the hour: setting hands or building words takes longer than typing hh:mm,
+      // and hour times are compared with typed answers
       if (res.conv && res.read) record(hourFact(q), res.ok);
       return;
     }
@@ -1071,7 +1120,9 @@
     if (!game || game.interrupted) return null;
     const raw = performance.now() - game.qStart;
     if (raw > MAX_MS) return null;
-    return Math.max(300, raw - (game.q.type === "set" ? 0 : TYPE_MS * 3));
+    // hh:mm: four digits. Words: one allowance per tap after the first.
+    const taps = game.q.type === "read" ? 4 : game.q.type === "say" ? game.taps : 1;
+    return Math.max(300, raw - TYPE_MS * Math.max(0, taps - 1));
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden && game) game.interrupted = true; });
 
@@ -1091,7 +1142,7 @@
   // Data needed before "Mina svåraste" unlocks
   const NEED_FACTS = 8, NEED_TIMES = 10, TYPE_POOL = 6;
   function analyse() {
-    const entries = Object.entries(store.facts).filter(([, s]) => s.last && s.last.length);
+    const entries = Object.entries(store.facts).filter(([k, s]) => FACT_RE.test(k) && s.last && s.last.length);
     // Unlocking counts minute facts only, since a digital answer is also recorded on its hour
     const main = entries.filter(([k]) => !k.startsWith("h24:"));
     const pool = main.flatMap(([, s]) => (s.t || []).slice(-5));
@@ -1166,13 +1217,14 @@
   // `extras(f)` = how many extra cards a fact gets (used to repeat hard facts a bit more).
   // When drawing, it avoids facts seen in the last few questions and, when possible,
   // a fact like the previous one (same minute position in another task type).
-  // Among the allowed cards it takes one for the clock (digital or analog) that has had the fewest
-  // questions so far, so both clocks get equally many questions even in a short session.
+  // Among the allowed cards it takes one for the answer type (digital, analog, words) that has had the
+  // fewest questions so far, so they get equally many questions even in a short session.
   function makeDealer(facts, extras = () => 0) {
     let deck = [];
     const history = [];
-    const dealt = { read: 0, set: 0 };
-    const clock = (f) => f.type === "set" ? "set" : "read";
+    const clock = (f) => f.type === "h24" ? "read" : f.type;
+    const dealt = {};
+    facts.forEach(f => { dealt[clock(f)] = 0; });
     const gap = Math.min(4, Math.floor(facts.length / 2));
     // Adds one shuffled round to the end of the deck
     const refill = () => {
@@ -1186,10 +1238,11 @@
         const prev = history[history.length - 1];
         const recent = new Set(history.slice(-gap).map(factKey));
         const fresh = (f) => !recent.has(factKey(f));
-        // First allowed card (the deck is shuffled). If one clock is behind, its card comes first,
-        // so the clocks never differ by more than one question but their order is not predictable.
-        // When they are level, either clock is equally likely to come next.
-        const behind = dealt.read < dealt.set ? "read" : dealt.set < dealt.read ? "set" : Math.random() < 0.5 ? "read" : "set";
+        // First allowed card (the deck is shuffled) of a type that is behind, so the types never differ
+        // by more than one question. Among types that are level, any is equally likely to come next.
+        const low = Math.min(...Object.values(dealt));
+        const lagging = Object.keys(dealt).filter(k => dealt[k] === low);
+        const behind = lagging[rand(lagging.length)];
         const first = (ok) => {
           const i = behind ? deck.findIndex(f => ok(f) && clock(f) === behind) : -1;
           return i >= 0 ? i : deck.findIndex(ok);
@@ -1305,17 +1358,19 @@
   function showQuestion(q) {
     game.q = q; input = "";
     game.qStart = performance.now(); game.interrupted = document.hidden;
-    const kind = q.type === "set" ? "set" : "type";
+    const kind = q.type === "read" ? "type" : q.type;
+    phrase = []; game.taps = 0;
     $("play").dataset.kind = kind;
-    $("ask").textContent = q.type === "set" ? "Ställ klockan på"
+    $("ask").textContent = q.type === "set" ? "Ställ klockan på" : q.type === "say" ? "Hur säger man tiden?"
       : q.prompt === "clock" ? "Vad är klockan? Skriv med siffror" : "Skriv tiden med siffror";
     let html;
     if (q.prompt === "clock") {
       const day = q.H >= 6 && q.H < 18;
-      html = clockMarkup(target12(q))
-        + `<span class="tag"><svg class="icon"><use href="#i-${day ? "sun" : "moon"}"/></svg>${cap(dayPart(q.H))}</span>`;
+      html = clockMarkup(target12(q));
+      // The part of day is needed for a digital answer only
+      if (q.type === "read") html += `<span class="tag"><svg class="icon"><use href="#i-${day ? "sun" : "moon"}"/></svg>${cap(dayPart(q.H))}</span>`;
     } else if (q.prompt === "digital") {
-      html = `<div class="digital">${answerText(q)}</div>`;
+      html = `<div class="digital">${digitalText(q)}</div>`;
     } else {
       // The part of day only matters for a digital answer; an analog clock shows 12 hours
       html = `<div class="words">${cap(says(q.h, q.m))}${q.type === "read" ? `<span class="part">${dayPart(q.H)}</span>` : ""}</div>`;
@@ -1330,6 +1385,7 @@
     }
     setFeedback("", "");
     renderAnswer("");
+    renderPhrase("");
     renderStatus();
   }
   function renderAnswer(state) {
@@ -1399,6 +1455,21 @@
   // Is the current answer right? Returns { ok, given } or null if there is nothing to check yet.
   function check() {
     const q = game.q;
+    if (q.type === "say") {
+      if (!phrase.length) return null;
+      const t = normPhrase(phrase), T = target12(q), v = phraseValue(t);
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const ok = same(t, canonPhrase(q.h, q.m));
+      // As for the analog clock: a digital time after 12:59 must be converted. The right words for the
+      // minutes with an hour off by more than one is a 24-hour mistake; one hour off is a misreading.
+      const conv = q.prompt === "digital" && q.H >= 13;
+      const off = v == null ? null : mod(Math.floor(v / 60) - Math.floor(T / 60), 12);
+      const read = ok || (conv && v != null && v % 60 === q.m && off !== 1 && off !== 11
+        && same(t, canonPhrase(Math.floor(v / 60) % 12 || 12, q.m)));
+      // The right time but not the usual way of saying it, e.g. "25 över 3" for "fem i halv fyra"
+      const otherWords = !ok && v === T;
+      return { ok, read, conv, otherWords, given: phrase.join(" ") };
+    }
     if (q.type === "set") {
       const v = mod(setT, 720);
       // Shown in the same half of the day as the question, so it compares with the right answer
@@ -1420,15 +1491,18 @@
   }
 
   function markRight() {
-    if (game.q.type === "set") { dialSvg.classList.remove("wrong"); dialSvg.classList.add("right"); animate(dial, "pop"); }
+    if (game.q.type === "say") { renderPhrase("right"); animate($("phrase"), "pop"); }
+    else if (game.q.type === "set") { dialSvg.classList.remove("wrong"); dialSvg.classList.add("right"); animate(dial, "pop"); }
     else { renderAnswer("right"); animate($("answer"), "pop"); }
   }
   function markWrong() {
-    if (game.q.type === "set") { dialSvg.classList.remove("right"); dialSvg.classList.add("wrong"); animate(dial, "shake"); }
+    if (game.q.type === "say") { renderPhrase("wrong"); animate($("phrase"), "shake"); }
+    else if (game.q.type === "set") { dialSvg.classList.remove("right"); dialSvg.classList.add("wrong"); animate(dial, "shake"); }
     else { renderAnswer("wrong"); animate($("answer"), "shake"); }
   }
   function clearMark() {
-    if (game.q.type === "set") dialSvg.classList.remove("wrong", "right");
+    if (game.q.type === "say") { phrase = []; renderPhrase(""); }
+    else if (game.q.type === "set") dialSvg.classList.remove("wrong", "right");
     else { input = ""; renderAnswer(""); }
   }
 
@@ -1466,7 +1540,8 @@
           game.queue.push({ q, wait: 3 });
           markWrong();
           // Read right but not turned into 24-hour time: say so, it is a different mistake
-          setFeedback(!res.read ? "Inte riktigt. Försök en gång till."
+          setFeedback(res.otherWords ? "Rätt tid, men man brukar säga det på ett annat sätt. Försök igen."
+            : !res.read ? "Inte riktigt. Försök en gång till."
             : q.type === "read" ? `Nästan! Tänk på att det är ${dayPart(q.H)}.`
             : `Nästan! ${q.H} betyder klockan ${NUM[q.h]} ${dayPart(q.H)}.`, "bad");
           renderStatus();
@@ -1478,6 +1553,8 @@
             setHands(dialSvg, target12(q), ".ghost");
             dialSvg.classList.add("show-ghost");
             setFeedback(`<b>${ans}</b> Flytta visarna till de gula visarna.`, "info");
+          } else if (q.type === "say") {
+            setFeedback(`<b>${ans}</b> Pussla ihop uttrycket.`, "info");
           } else {
             setFeedback(`<b>${ans}</b> ${cap(saysFull(q))}. Skriv in svaret.`, "info");
           }
@@ -1535,7 +1612,7 @@
       timeUp ? `Tiden tog slut efter ${game.answered} av ${game.total} uppgifter.` : `Klar på ${fmtTime(Math.round(used))} av ${fmtTime(game.time)}.`,
       isRecord && prev ? `<div class="badge"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Nytt rekord</div>` : "");
     $("mistakes").innerHTML = game.mistakes.map(x =>
-      `<div class="mistake">${clockMarkup(target12(x.q), { mini: true })}<span>${answerText(x.q)}</span><s>${x.given}</s></div>`).join("");
+      `<div class="mistake">${clockMarkup(target12(x.q), { mini: true })}<span>${x.q.type === "say" && x.q.prompt === "digital" ? digitalText(x.q) + " = " : ""}${answerText(x.q)}</span><s>${x.given}</s></div>`).join("");
     $("mistakesTitle").textContent = "Öva lite mer på";
     $("mistakesCard").style.display = game.mistakes.length ? "" : "none";
     $("again").onclick = startChallenge;
@@ -1616,9 +1693,75 @@
   });
   document.addEventListener("keydown", (e) => {
     if (!$("play").classList.contains("active") || !game) return;
-    if (/^[0-9]$/.test(e.key)) press(e.key);
-    else if (e.key === "Backspace") press("⌫");
-    else if (e.key === "Enter") { if (game.q && game.q.type === "set") submit(); else press("OK"); }
+    const say = game.q && game.q.type === "say";
+    if (/^[0-9]$/.test(e.key)) say ? pressWord(e.key) : press(e.key);
+    else if (e.key === "Backspace") say ? pressWord("⌫") : press("⌫");
+    else if (e.key === "Enter") { if (game.q && game.q.type !== "read") submit(); else press("OK"); }
+  });
+
+  // ---------- Building the words ----------
+  // The child taps words and numbers: "kvart" "över" "3", or "7" "minuter" "i" "halv" "4".
+  // Numbers are digits; tapping two digits in a row makes one number (1, 2 -> 12).
+  let phrase = [];
+  const WORDS = ["fem", "tio", "kvart", "tjugo", "halv", "minuter", "över", "i", "klockan", "⌫",
+                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "OK"];
+  const WORD_NUM = { fem: 5, tio: 10, tjugo: 20 };
+  // Compared without "minuter" and "klockan", and with "fem", "tio" and "tjugo" as numbers,
+  // so "fem över tre" and "5 över 3" are the same, and so are "7 över 3" and "7 minuter över 3".
+  const normPhrase = (toks) => toks.filter(t => t !== "minuter" && t !== "klockan")
+    .map(t => WORD_NUM[t] != null ? WORD_NUM[t] : /^\d+$/.test(t) ? +t : t);
+  // The usual Swedish way to say h:m (h = 1..12), in the same form; matches says()
+  function canonPhrase(h, m) {
+    const n = h % 12 + 1;
+    if (m === 0) return [h];
+    if (m === 15) return ["kvart", "över", h];
+    if (m === 30) return ["halv", n];
+    if (m === 45) return ["kvart", "i", n];
+    if (m <= 20) return [m, "över", h];
+    if (m < 30) return [30 - m, "i", "halv", n];
+    if (m < 40) return [m - 30, "över", "halv", n];
+    return [60 - m, "i", n];
+  }
+  // The time (0..719) a phrase means, or null if it is not a phrase about the time
+  function phraseValue(t) {
+    const num = (x) => typeof x === "number";
+    const hourAt = (H, m) => num(H) && H >= 1 && H <= 12 ? (H % 12) * 60 + m : null;
+    const base = (rest) => rest.length === 1 ? hourAt(rest[0], 0)
+      : rest.length === 2 && rest[0] === "halv" && num(rest[1]) ? (hourAt(rest[1], 0) == null ? null : mod(hourAt(rest[1], 0) - 30, 720)) : null;
+    if (t.length <= 2) return base(t);
+    const amount = t[0] === "kvart" ? 15 : num(t[0]) && t[0] >= 1 && t[0] <= 59 ? t[0] : null;
+    const dir = t[1] === "över" ? 1 : t[1] === "i" ? -1 : 0;
+    const b = base(t.slice(2));
+    return amount == null || !dir || b == null ? null : mod(b + dir * amount, 720);
+  }
+  function renderPhrase(state) {
+    const box = $("phrase");
+    box.innerHTML = phrase.map(t => `<span>${t}</span>`).join("") + (state ? "" : `<span class="cur">–</span>`);
+    box.className = "phrase" + (phrase.length && !state ? " typing" : "") + (state ? " " + state : "");
+  }
+  function pressWord(k) {
+    if (!game || game.locked || !game.q || game.q.type !== "say") return;
+    if (k === "OK") return submit();
+    const last = phrase[phrase.length - 1];
+    if (k === "⌫") {
+      if (last && /^\d\d$/.test(last)) phrase[phrase.length - 1] = last.slice(0, -1);
+      else phrase.pop();
+    } else if (/^\d$/.test(k) && last && /^[1-5]$/.test(last) && +(last + k) <= 59) {
+      phrase[phrase.length - 1] = last + k;
+    } else if (phrase.length < 7) phrase.push(k);
+    else { animate($("phrase"), "shake"); return; }
+    game.taps = (game.taps || 0) + 1;
+    renderPhrase("");
+  }
+  const wp = $("wordpad");
+  WORDS.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "wkey" + (/^\d$/.test(k) ? "" : k === "⌫" ? " erase" : k === "OK" ? " ok" : " word");
+    if (k === "⌫") b.innerHTML = `<svg class="icon"><use href="#i-erase"/></svg>`;
+    else b.textContent = k;
+    b.setAttribute("aria-label", k === "⌫" ? "Sudda" : k === "OK" ? "Svara" : k);
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); pressWord(k); });
+    wp.appendChild(b);
   });
 
   // ---------- Setting the hands ----------
@@ -1691,7 +1834,7 @@
       + `<div class="cells">${cells.map(([k, text]) => `<div class="${cellClass(k)}">${text}</div>`).join("")}</div></div>`;
     const slots = Array.from({ length: 12 }, (_, i) => i * 5);
     let html = "";
-    for (const type of ["read", "set"]) {
+    for (const type of TYPE_IDS) {
       const name = TYPES.find(t => t.id === type).name;
       html += row(name, "hela 5 minuter", slots.map(s => [factKey({ type, s, x: false }), pad(s)]));
       html += row(name, "enstaka minuter efter", slots.map(s => [factKey({ type, s, x: true }), pad(s)]));

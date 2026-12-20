@@ -11,13 +11,16 @@ På startsidan väljer man en eller flera **nivåer**:
 - **5 min:** 3:05, 3:10, 3:20 och så vidare
 - **1 min:** enstaka minuter, till exempel 3:07 och 3:52
 
-Man väljer också hur man vill **svara**, med en eller båda klockorna:
+Man väljer också hur man vill **svara**, med ett eller flera av tre sätt:
 - **Digital klocka:** en analog klocka eller ett uttryck som "fem i halv fyra" visas, och man skriver tiden med siffror (`hh:mm`) på knappsatsen.
 - **Analog klocka:** ett uttryck eller en digital tid visas, och man ställer visarna. När man drar i minutvisaren följer timvisaren med, som på en riktig klocka, och om man drar i timvisaren flyttas den hela timmar. Minutvisaren snäpper till 5 minuter, eller till 1 minut på nivån 1 min. Det finns också +/−-knappar för timme och minut.
+- **Uttryck:** en analog klocka eller en digital tid visas, och man pusslar ihop hur man säger tiden. Det finns knappar för orden *fem, tio, kvart, tjugo, halv, minuter, över, i* och *klockan*, och siffror för timmar och antal minuter. "Kvart över tre" byggs alltså med knapparna *kvart*, *över* och *3*, och "sju minuter i halv fyra" med *7*, *minuter*, *i*, *halv* och *4*. Två siffror i rad blir ett tal (*1*, *6* blir 16). "Fem" och "5" räknas som samma sak, och "minuter" och "klockan" får tas med eller utelämnas. Säger man rätt tid på ett ovanligt sätt, till exempel "25 över 3" i stället för "fem i halv fyra", säger appen att tiden stämmer men att man brukar säga det på ett annat sätt.
+
+Man väljer också hur **frågan visas**: som **klocka**, **i ord** eller båda. Klocka betyder en analog klocka när man svarar digitalt, och en digital tid när man ställer visarna. Svarar man med uttryck visas frågan alltid som en klocka, analog eller digital, oavsett det här valet.
 
 **Svarar man med digital klocka har varje fråga en dagsdel**, så att bara ett klockslag är rätt: på natten (00–05), på morgonen (06–09), på förmiddagen (10–11), mitt på dagen (12), på eftermiddagen (13–17) eller på kvällen (18–23). "Kvart i fem på eftermiddagen" ska alltså skrivas `16:45`, och `04:45` räknas som fel. Svarar man `04:45` har man läst klockan rätt men inte räknat om till 24 timmar, och då säger appen "Nästan! Tänk på att det är på eftermiddagen."
 
-**Svarar man med analog klocka** spelar dagsdelen ingen roll, eftersom urtavlan bara har 12 timmar. Uttrycken visas därför utan dagsdel, till exempel "Tjugo i sju". Digitala tider visas däremot med 24 timmar, till exempel `16:45`, och då måste man själv räkna ut att det är kvart i fem. Ställer man rätt minuter men på en helt annan timme säger appen "Nästan! 16 betyder klockan fyra på eftermiddagen."
+**Svarar man med analog klocka eller med uttryck** spelar dagsdelen ingen roll, eftersom urtavlan bara har 12 timmar. Uttrycken visas därför utan dagsdel, till exempel "Tjugo i sju". Digitala tider visas däremot med 24 timmar, till exempel `16:45`, och då måste man själv räkna ut att det är kvart i fem. Ställer eller säger man rätt minuter men en helt annan timme säger appen "Nästan! 16 betyder klockan fyra på eftermiddagen."
 
 Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv, halv, fem över halv, tjugo i, kvart i, tio i och fem i. Enstaka minuter uttrycks som "sju minuter över tre", "sju minuter i halv fyra", "åtta minuter över halv fyra" och "sexton minuter i fyra".
 
@@ -28,13 +31,13 @@ Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv
 
 ### Vad som räknas som en "uppgift"
 Statistik sparas på två sätt:
-- **Per minutläge och klocka**, till exempel "Digital · kvart i" eller "Analog · fem i halv". Enstaka minuter samlas per femminutersintervall, till exempel "Digital · :21–:24". Kortleken består av de här uppgifterna, och varje fråga är en konkret tid med en slumpad timme på dygnet.
-- **Per timme på dygnet** ("Timme 16"). Här mäts om man räknar om rätt mellan 12 och 24 timmar: när man skriver en digital tid, och när man ställer en analog klocka efter en digital tid efter 12:59.
+- **Per minutläge och svarssätt**, till exempel "Digital · kvart i", "Analog · fem i halv" eller "Uttryck · tjugo i". Enstaka minuter samlas per femminutersintervall, till exempel "Digital · :21–:24". Kortleken består av de här uppgifterna, och varje fråga är en konkret tid med en slumpad timme på dygnet.
+- **Per timme på dygnet** ("Timme 16"). Här mäts om man räknar om rätt mellan 12 och 24 timmar: när man skriver en digital tid, och när man ställer en analog klocka eller säger ett uttryck utifrån en digital tid efter 12:59.
 
-Ett digitalt svar delas upp. Har man läst klockan rätt (rätt minuter, och rätt timme på en 12-timmarsklocka) räknas minutläget som rätt, och då räknas timmen som rätt eller fel beroende på om 24-timmarstiden stämmer. Har man läst klockan fel räknas minutläget som fel, och timmen räknas inte alls. Ett avläsningsfel som `15:45` för kvart i fem syns alltså på "kvart i", medan `04:45` för 16:45 syns på "Timme 16". För analoga svar gäller samma sak: rätt minuter men en timme fel (kvart i sex i stället för kvart i fem) är ett avläsningsfel och sparas på minutläget, medan rätt minuter och en ännu större skillnad i timme (kvart i sju för `16:45`) är ett 24-timmarsfel och sparas på timmen. Ingen svarstid sparas på timmen för analoga svar, eftersom det tar längre tid att ställa visarna än att skriva.
+Ett digitalt svar delas upp. Har man läst klockan rätt (rätt minuter, och rätt timme på en 12-timmarsklocka) räknas minutläget som rätt, och då räknas timmen som rätt eller fel beroende på om 24-timmarstiden stämmer. Har man läst klockan fel räknas minutläget som fel, och timmen räknas inte alls. Ett avläsningsfel som `15:45` för kvart i fem syns alltså på "kvart i", medan `04:45` för 16:45 syns på "Timme 16". För analoga svar gäller samma sak: rätt minuter men en timme fel (kvart i sex i stället för kvart i fem) är ett avläsningsfel och sparas på minutläget, medan rätt minuter och en ännu större skillnad i timme (kvart i sju för `16:45`) är ett 24-timmarsfel och sparas på timmen. Uttryck räknas på samma sätt. Ingen svarstid sparas på timmen för analoga svar och uttryck, eftersom det tar längre tid att ställa visarna eller bygga ett uttryck än att skriva en tid.
 
 ### Hur "svårast" räknas ut
-Appen mäter svarstiden för varje uppgift som besvaras rätt på första försöket, i alla lägen. När man skriver `hh:mm` dras 0,35 s av för varje siffra efter den första, eftersom själva skrivandet tar tid. Att ställa visarna tar längre tid än att skriva, så svarstiden jämförs bara med andra svar av samma sort (digital klocka, analog klocka eller timme).
+Appen mäter svarstiden för varje uppgift som besvaras rätt på första försöket, i alla lägen. När man skriver `hh:mm` dras 0,35 s av för varje siffra efter den första, och när man bygger ett uttryck för varje knapptryck efter det första, eftersom själva skrivandet tar tid. Att ställa visarna tar längre tid än att skriva, så svarstiden jämförs bara med andra svar av samma sort (digital klocka, analog klocka, uttryck eller timme).
 
 Varje uppgift får en poäng som bygger på två saker:
 - **Fel:** andelen fel bland de 6 senaste svaren, utjämnad så att ett enda fel inte väger som 100 %.
@@ -48,16 +51,16 @@ Uteliggare filtreras bort på tre sätt:
 Passet består av upp till 10 tydligt svåra uppgifter. En svår timme ger digitala frågor på just den timmen. Finns det färre än 5 fylls det på med de näst svåraste. De allra svåraste får extra kort i leken. Under "Resultat" finns en tabell över de svåraste uppgifterna med antal fel och svarstid.
 
 ### Hur uppgifterna slumpas
-Uppgifterna delas ut som en blandad kortlek: varje uppgift kommer en gång per varv innan någon upprepas. Är båda klockorna valda får de lika många frågor, även i ett kort pass: skillnaden är aldrig mer än en fråga, och efter ett jämnt antal frågor är det exakt lika många. Ordningen är ändå slumpad, så det blir inte strikt varannan. Samma uppgift kommer aldrig inom de senaste fyra frågorna (i små kortlekar inom de senaste två). Om det går undviks två frågor i rad med samma minutläge, och samma timme (på urtavlan) kommer inte två gånger i rad.
+Uppgifterna delas ut som en blandad kortlek: varje uppgift kommer en gång per varv innan någon upprepas. Är flera svarssätt valda får de lika många frågor, även i ett kort pass: skillnaden är aldrig mer än en fråga, och efter ett jämnt antal frågor är det exakt lika många. Ordningen är ändå slumpad, så det blir inte strikt varannan. Samma uppgift kommer aldrig inom de senaste fyra frågorna (i små kortlekar inom de senaste två). Om det går undviks två frågor i rad med samma minutläge, och samma timme (på urtavlan) kommer inte två gånger i rad.
 
-Under "Resultat" finns en färgkodad översikt per klocka och minutläge, plus dygnets 24 timmar. Den motsvarar 10×10-tabellen i gångerappen. Där finns också tabellen "Svårast just nu" och en lista med de senaste tidsutmaningarna.
+Under "Resultat" finns en färgkodad översikt per svarssätt och minutläge, plus dygnets 24 timmar. Den motsvarar 10×10-tabellen i gångerappen. Där finns också tabellen "Svårast just nu" och en lista med de senaste tidsutmaningarna.
 
 ## Sparad data och uppdateringar
 Resultat och statistik sparas i webbläsarens `localStorage` under nyckeln `klockan.v1` och ska överleva alla uppdateringar:
 - **Nyckeln byts aldrig.** Dataformatet är nu version 2. I version 1 fanns en separat uppgiftstyp, "24-timmars". Den ingår nu i "Digital klocka", och den som hade valt den får "Digital klocka" vald i stället. Statistik och rekord finns kvar.
    Ändras dataformatet höjs `SCHEMA` i `index.html`, och ett migreringssteg läggs till i `migrate()`. Gamla data konverteras, de kastas aldrig.
 - **Varje fält kontrolleras för sig.** Ett trasigt fält återställs utan att resten påverkas. Data som inte går att läsa alls sparas undan i `klockan.backup.unreadable` i stället för att skrivas över.
-- **Okända fält behålls.** En äldre cachad version av appen raderar alltså inte data som en nyare version har sparat.
+- **Okända fält behålls**, även statistik för okända sorters uppgifter. En äldre cachad version av appen raderar alltså inte data som en nyare version har sparat.
 - **Säkerhetskopia:** före en uppgradering av dataformatet sparas en kopia av tidigare data i `klockan.backup`.
 - **Skydd mot rensning:** appen ber webbläsaren att inte rensa lagringen (`navigator.storage.persist()`).
 
