@@ -563,6 +563,8 @@
     <div class="levels" id="levels"></div>
     <p class="eyebrow types-head">Svara med</p>
     <div class="types" id="types"></div>
+    <p class="eyebrow types-head">Frågan visas som</p>
+    <div class="types prompts" id="prompts"></div>
     <p class="hint" id="pickHint"></p>
   </div>
 
@@ -723,6 +725,12 @@
   const LEVEL_IDS = LEVELS.map(l => l.id), TYPE_IDS = TYPES.map(t => t.id);
   // Statistics also keep one entry per hour of the day ("h24"), for converting to 24-hour time
   const STAT_TYPES = ["read", "set", "h24"];
+  // How the question is shown: a clock (analog for a digital answer, digital for an analog answer) or words
+  const PROMPTS = [
+    { id: "clock", name: "Klocka",  desc: "Analog eller digital tid" },
+    { id: "words", name: "Uttryck", desc: "Till exempel kvart i fem" }
+  ];
+  const PROMPT_IDS = PROMPTS.map(x => x.id);
   const STAT_NAME = { read: "Digital", set: "Analog", h24: "Timme" };
   const levelOf = (m) => m === 0 ? "hel" : m === 30 ? "halv" : m === 15 || m === 45 ? "kvart" : m % 5 === 0 ? "fem" : "min";
 
@@ -739,6 +747,7 @@
     schema: SCHEMA,
     levels: ["hel", "halv", "kvart"],
     types: ["read", "set"],
+    prompts: ["clock", "words"],
     count: 20,
     time: 180,
     facts: {},     // fact key (see factKey) -> { r, w, last: [true,false,...], t: [answer ms, ...] }
@@ -765,6 +774,7 @@
     const out = Object.assign({}, raw);        // keep unknown fields
     out.levels = idList(raw.levels, LEVEL_IDS) || d.levels;
     out.types = idList(raw.types, TYPE_IDS) || d.types;
+    out.prompts = idList(raw.prompts, PROMPT_IDS) || d.prompts;
     out.count = isNum(raw.count) && raw.count > 0 ? raw.count : d.count;
     out.time = isNum(raw.time) && raw.time > 0 ? raw.time : d.time;
     out.facts = {};
@@ -914,13 +924,23 @@
       b.onclick = () => { store.types = toggle(store.types, t.id, TYPE_IDS); save(); renderHome(); };
       ty.appendChild(b);
     }
+    const pr = $("prompts");
+    pr.innerHTML = "";
+    for (const t of PROMPTS) {
+      const b = document.createElement("button");
+      b.className = "chip type";
+      b.innerHTML = `<b>${t.name}</b><span>${t.desc}</span>`;
+      b.setAttribute("aria-pressed", store.prompts.includes(t.id));
+      b.onclick = () => { store.prompts = toggle(store.prompts, t.id, PROMPT_IDS); save(); renderHome(); };
+      pr.appendChild(b);
+    }
   }
   const levelNames = (ids) => ids.length === LEVELS.length ? "Alla nivåer" : LEVELS.filter(l => ids.includes(l.id)).map(l => l.name).join(", ");
   const typeNames = (ids) => TYPES.filter(t => ids.includes(t.id)).map(t => t.short).join(", ");
   function listWords(xs) { return xs.length === 1 ? xs[0] : xs.slice(0, -1).join(", ") + " och " + xs[xs.length - 1]; }
 
-  const settingsKey = () => `${store.levels.join(",")}|${store.types.join(",")}|${store.count}|${store.time}`;
-  const canPlay = () => store.levels.length > 0 && store.types.length > 0;
+  const settingsKey = () => `${store.levels.join(",")}|${store.types.join(",")}|${store.prompts.join(",")}|${store.count}|${store.time}`;
+  const canPlay = () => store.levels.length > 0 && store.types.length > 0 && store.prompts.length > 0;
 
   function renderHome() {
     renderPickers();
@@ -931,6 +951,7 @@
     $("startChallenge").disabled = !ok;
     $("pickHint").textContent = !store.levels.length ? "Välj minst en nivå för att börja."
       : !store.types.length ? "Välj hur du vill svara: med en digital eller en analog klocka."
+      : !store.prompts.length ? "Välj hur frågan ska visas: som klocka, som uttryck eller båda."
       : `Du övar på ${listWords(LEVELS.filter(l => store.levels.includes(l.id)).map(l => l.name.toLowerCase()))}.`;
     renderHardCard();
     const rec = store.records[settingsKey()];
@@ -987,7 +1008,7 @@
   // A digital answer always has a part of day ("på eftermiddagen"), so exactly one time is right.
   // An analog answer shows 12 hours, so its words have no part of day; its digital times are 24-hour.
   // An "h24" fact (only dealt in "Mina svåraste") is a digital question at that hour.
-  function makeTask(f, levels, avoidH) {
+  function makeTask(f, levels, avoidH, prompts = PROMPT_IDS) {
     let H, m;
     const type = f.type === "set" ? "set" : "read";
     if (f.type === "h24") {
@@ -1000,8 +1021,11 @@
     }
     const h = H % 12 || 12;
     const r = Math.random();
-    // Digital answer: the question is an analog clock or words. Analog answer: words or a digital time.
-    const prompt = type === "read" ? (r < 0.6 ? "clock" : "words") : (r < 0.5 ? "words" : "digital");
+    // Digital answer: the question is an analog clock or words. Analog answer: a digital time or words.
+    // The child chooses on the home screen whether clocks, words or both are used.
+    const clock = type === "read" ? "clock" : "digital";
+    const both = prompts.includes("clock") && prompts.includes("words");
+    const prompt = both ? (r < (type === "read" ? 0.6 : 0.5) ? clock : "words") : prompts.includes("words") ? "words" : clock;
     return { f, type, h, m, H, prompt };
   }
   const target12 = (q) => (q.h % 12) * 60 + q.m;          // 0..719
@@ -1211,7 +1235,7 @@
     for (let i = 0; i < store.count; i++) {
       const f = dealer.draw();
       dealer.seen(f);
-      const q = makeTask(f, store.levels, lastH);
+      const q = makeTask(f, store.levels, lastH, store.prompts);
       lastH = q.h;
       list.push(q);
     }
@@ -1255,7 +1279,7 @@
     }
     const f = game.dealer.draw();
     game.dealer.seen(f);
-    return makeTask(f, game.levels, game.q && game.q.h);
+    return makeTask(f, game.levels, game.q && game.q.h, store.prompts.length ? store.prompts : PROMPT_IDS);
   }
 
   function nextQuestion() {
