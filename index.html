@@ -1,0 +1,1676 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Klockan">
+<meta name="theme-color" content="#f5f2ec">
+<title>Klockan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  :root {
+    --paper: #f5f2ec;
+    --surface: #ffffff;
+    --ink: #1b1a19;
+    --ink-2: #6b665f;
+    --ink-3: #a29d95;
+    --line: #e3ded5;
+    --line-2: #d3cdc2;
+
+    --calm: #2c7a5b;        /* practice mode */
+    --calm-dark: #215e46;
+    --calm-tint: #e4efe8;
+    --fast: #dd5434;        /* challenge mode */
+    --fast-dark: #b8401f;
+    --fast-tint: #f9e5df;
+    --focus: #3f5aa8;       /* hardest mode */
+    --focus-dark: #2f4585;
+    --focus-tint: #e3e8f4;
+    --gold: #f2bd3a;
+    --gold-tint: #fbf0d2;
+
+    --good: #2c7a5b; --good-tint: #dcece3;
+    --mid: #b07a06;  --mid-tint: #f8ebc8;
+    --bad: #c8432b;  --bad-tint: #f7dfd8;
+    --none: #ece8e1;
+
+    --mode: var(--ink);
+    --r-lg: 20px;
+    --r-md: 14px;
+    --r-sm: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Inter, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "tnum" 1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  svg { display: block; }
+  .icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .screen {
+    display: none;
+    min-height: 100dvh;
+    padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    max-width: 920px;
+    margin: 0 auto;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .screen.active { display: flex; }
+
+  /* ---------- Shared ---------- */
+  .bar { display: flex; align-items: center; gap: 16px; min-height: 48px; }
+  .bar .title { font-size: 22px; font-weight: 700; letter-spacing: -.2px; }
+  .icon-btn {
+    width: 48px; height: 48px; flex: none;
+    border-radius: 50%; border: 1.5px solid var(--line-2); background: var(--surface);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { background: var(--none); }
+  .text-btn { font-size: 16px; font-weight: 600; color: var(--ink-2); padding: 8px 6px; }
+  .text-btn:active { color: var(--ink); }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 12px; }
+  .panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 24px; }
+
+  .btn {
+    height: 60px; padding: 0 24px; border-radius: var(--r-md);
+    font-size: 19px; font-weight: 700; letter-spacing: -.1px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform .06s, background .12s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .35; }
+  .btn.calm { background: var(--calm); color: #fff; }
+  .btn.calm:active { background: var(--calm-dark); }
+  .btn.fast { background: var(--fast); color: #fff; }
+  .btn.fast:active { background: var(--fast-dark); }
+  .btn.focus { background: var(--focus); color: #fff; }
+  .btn.focus:active { background: var(--focus-dark); }
+  .btn.ink { background: var(--ink); color: #fff; }
+  .btn.outline { background: var(--surface); border: 1.5px solid var(--line-2); }
+
+  /* ---------- Clock (inline SVG) ---------- */
+  .clock { width: 100%; height: auto; overflow: visible; }
+  .clock .face { fill: var(--surface); stroke: var(--line-2); stroke-width: 2.5; transition: stroke .12s, fill .12s; }
+  .clock .tick { stroke: var(--line-2); stroke-width: 1.6; stroke-linecap: round; }
+  .clock .tick.h { stroke: var(--ink); stroke-width: 3.2; }
+  .clock .num { fill: var(--ink); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .clock .hh, .clock .mh { stroke-linecap: round; }
+  .clock .hh { stroke: var(--ink); stroke-width: 7.5; }
+  .clock .mh { stroke: var(--mode); stroke-width: 4.5; }
+  .clock .hub { fill: var(--ink); }
+  .clock .hub2 { fill: var(--surface); }
+  .clock .ghost { display: none; }
+  .clock.show-ghost .ghost { display: block; }
+  .clock .ghost line { stroke: var(--gold); opacity: .9; }
+  .clock .ghost .hh { stroke-width: 7.5; }
+  .clock .ghost .mh { stroke-width: 4.5; }
+  .clock.right .face { stroke: var(--good); fill: var(--good-tint); }
+  .clock.wrong .face { stroke: var(--bad); fill: var(--bad-tint); }
+  .clock.anim .hands line { transition: transform .5s ease-in-out; }
+  /* Small clocks (chips, mistake list): no numbers, thicker strokes */
+  .clock.mini .face { fill: none; stroke: currentColor; stroke-width: 10; }
+  .clock.mini .tick { stroke: currentColor; stroke-width: 8; }
+  .clock.mini .hh { stroke: currentColor; stroke-width: 14; }
+  .clock.mini .mh { stroke: currentColor; stroke-width: 10; }
+  .clock.mini .hub, .clock.mini .hub2 { display: none; }
+
+  /* ---------- Home ---------- */
+  .brand { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 13px; background: var(--ink);
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .logo svg { width: 26px; height: 26px; fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .brand h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .results-btn {
+    height: 48px; padding: 0 18px 0 14px; border-radius: 999px;
+    border: 1.5px solid var(--line-2); background: var(--surface);
+    display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600;
+  }
+  .results-btn:active { background: var(--none); }
+
+  .hero h2 { margin: 0; font-size: clamp(30px, 4.6vw, 40px); font-weight: 800; letter-spacing: -.8px; line-height: 1.1; }
+  .hero p { margin: 8px 0 0; font-size: 18px; color: var(--ink-2); }
+
+  .group-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .group-head .eyebrow { margin: 0; }
+  .levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .chip {
+    border-radius: var(--r-md); border: 1.5px solid var(--line-2); background: var(--surface);
+    color: var(--ink-3);
+    transition: background .12s, color .12s, border-color .12s, transform .06s;
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip:active { transform: scale(.96); }
+  .level { padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+  .level .clock { width: 40px; height: 40px; }
+  .level b { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .type { padding: 14px 16px; text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .type b { font-size: 18px; font-weight: 700; color: inherit; white-space: nowrap; }
+  .type span { font-size: 14px; color: var(--ink-3); }
+  .type[aria-pressed="true"] span { color: #cfcac2; }
+  .type[aria-pressed="false"] b { color: var(--ink-2); }
+  @media (max-width: 640px) {
+    .types { grid-template-columns: 1fr; gap: 6px; }
+    .type { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 16px; }
+    .type span { text-align: right; }
+  }
+  .hint { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); min-height: 1.3em; }
+
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
+  .mode { border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .mode.calm { background: var(--calm-tint); }
+  .mode.fast { background: var(--fast-tint); }
+  .mode-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .mode.calm .mode-icon { background: var(--calm); }
+  .mode.fast .mode-icon { background: var(--fast); }
+  .mode.focus .mode-icon { background: var(--focus); }
+  .mode.focus {
+    grid-column: 1 / -1; background: var(--focus-tint);
+    display: grid; grid-template-columns: auto 1fr minmax(180px, 240px); align-items: center; gap: 20px;
+  }
+  .focus-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .hard-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hard-list:empty { display: none; }
+  .hard-list span {
+    background: var(--surface); border: 1.5px solid #c9d1e6; border-radius: 8px;
+    padding: 4px 10px; font-size: 15px; font-weight: 700; color: var(--focus-dark);
+  }
+  @media (max-width: 640px) { .mode.focus { display: flex; flex-direction: column; align-items: stretch; } }
+  /* Locked until there is enough data */
+  .unlock { display: none; align-items: center; gap: 12px; margin-top: 2px; }
+  .mode.focus.locked .unlock { display: flex; }
+  .unlock-bar { flex: 1; max-width: 260px; height: 8px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+  .unlock-bar div { height: 100%; width: 0; background: var(--focus); border-radius: 999px; transition: width .4s ease; }
+  .unlock span { font-size: 14px; font-weight: 700; color: var(--focus-dark); white-space: nowrap; }
+  .mode.focus.locked .mode-icon { background: #9aa6c6; }
+  .mode.focus.locked .btn:disabled { opacity: 1; background: transparent; color: var(--focus-dark); border: 1.5px dashed #9aa6c6; }
+  .btn .icon { width: 20px; height: 20px; }
+  .mode-icon .icon { width: 26px; height: 26px; }
+  .mode h3 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.4px; }
+  .mode p { margin: 0; font-size: 16px; line-height: 1.45; color: #4a4741; }
+  .mode .grow { flex: 1; }
+  .mode .btn { width: 100%; }
+
+  .settings { display: flex; flex-direction: column; gap: 10px; }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .setting label { font-size: 16px; font-weight: 600; }
+  .stepper {
+    display: flex; align-items: center; background: var(--surface);
+    border: 1.5px solid #ecc9bd; border-radius: 999px; height: 48px;
+  }
+  .stepper button { width: 48px; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--fast); border-radius: 999px; }
+  .stepper button:active { background: var(--fast-tint); }
+  .stepper button .icon { width: 20px; height: 20px; stroke-width: 2.5; }
+  .stepper output { min-width: 60px; text-align: center; font-size: 20px; font-weight: 700; }
+  .record { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #6e4f05; min-height: 22px; }
+  .record:empty { display: none; }
+  .record svg { width: 18px; height: 18px; fill: var(--gold); stroke: none; flex: none; }
+
+  /* ---------- Play ---------- */
+  #play { gap: 16px; }
+  #play[data-mode="practice"] { --mode: var(--calm); --mode-tint: var(--calm-tint); }
+  #play[data-mode="challenge"] { --mode: var(--fast); --mode-tint: var(--fast-tint); }
+  #play[data-mode="hardest"] { --mode: var(--focus); --mode-tint: var(--focus-tint); }
+  .play-bar { display: flex; align-items: center; gap: 16px; }
+  .play-bar .middle { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .play-bar .label { font-size: 15px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress { height: 8px; background: var(--none); border-radius: 999px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--mode); border-radius: 999px; transition: width .3s ease; }
+  .stats-line { display: flex; gap: 8px; }
+  .stat {
+    height: 48px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--line);
+    display: inline-flex; align-items: center; gap: 6px; font-size: 16px; color: var(--ink-2); font-weight: 600; white-space: nowrap;
+  }
+  .stat b { color: var(--ink); font-size: 19px; }
+  .stat.good b { color: var(--good); }
+  .stat.bad b { color: var(--bad); }
+  .stat.streak { background: var(--gold-tint); border-color: var(--gold-tint); color: #6e4f05; }
+  .stat.timer { min-width: 104px; justify-content: center; color: var(--ink); font-size: 19px; font-weight: 700; }
+  .stat.timer .icon { width: 20px; height: 20px; color: var(--ink-2); }
+  .stat.timer.low { background: var(--bad-tint); border-color: var(--bad-tint); color: var(--bad); }
+  .stat.timer.low .icon { color: var(--bad); }
+
+  .play-main { flex: 1; display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+  .question-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; min-height: 0; min-width: 0; }
+  .ask { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink-2); text-align: center; }
+  .prompt { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; }
+  .prompt .clock { width: var(--qclock); height: var(--qclock); }
+  #play { --qclock: clamp(110px, min(60vw, 33dvh), 420px); }
+  .words {
+    font-size: clamp(28px, min(8vw, 6.5dvh), 60px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15;
+    text-align: center; text-wrap: balance; max-width: 100%; overflow-wrap: anywhere;
+  }
+  .words .part { display: block; font-size: .55em; font-weight: 700; color: var(--mode); letter-spacing: 0; margin-top: .2em; }
+  .digital {
+    font-size: clamp(44px, min(14vw, 10dvh), 104px); font-weight: 800; letter-spacing: -.02em; line-height: 1;
+    padding: .12em .3em; border: 3px solid var(--ink); border-radius: 18px; background: var(--surface);
+  }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+    background: var(--mode-tint); color: var(--ink); font-size: 18px; font-weight: 700;
+  }
+  .tag .icon { width: 18px; height: 18px; color: var(--mode); }
+
+  .answer-box {
+    font-size: clamp(34px, min(11vw, 7.5dvh), 76px); font-weight: 800; line-height: 1;
+    height: 1.45em; padding: 0 .3em;
+    border-radius: 20px; background: var(--surface); border: 3px solid var(--line-2);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color .12s, background .12s, color .12s;
+  }
+  .answer-box .d { width: .62em; text-align: center; }
+  .answer-box .d.empty { color: var(--line-2); }
+  .answer-box .d.cur { color: var(--mode); animation: blink 1.1s steps(1) infinite; }
+  .answer-box .colon { width: .3em; text-align: center; color: var(--ink-2); }
+  .answer-box.typing { border-color: var(--ink); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .answer-box.right { border-color: var(--good); background: var(--good); color: #fff; }
+  .answer-box.right .colon { color: #fff; }
+  .answer-box.wrong { border-color: var(--bad); background: var(--bad-tint); color: var(--bad); }
+  .feedback { font-size: 20px; font-weight: 700; min-height: 1.4em; text-align: center; letter-spacing: -.2px; line-height: 1.35; }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+  .feedback.info { color: var(--ink); }
+  .feedback.info b { background: var(--gold-tint); padding: 2px 10px; border-radius: 8px; white-space: nowrap; }
+
+  .shake { animation: shake .35s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-9px); } 40% { transform: translateX(9px); }
+    60% { transform: translateX(-5px); } 80% { transform: translateX(5px); }
+  }
+  .pop { animation: pop .28s ease-out; }
+  @keyframes pop { 50% { transform: scale(1.05); } }
+
+  .answer-pane { flex: none; width: 100%; display: flex; justify-content: center; }
+  #play[data-kind="type"] .setter, #play[data-kind="set"] .keypad, #play[data-kind="set"] #answer { display: none; }
+
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 480px; }
+  .key {
+    height: clamp(44px, 8dvh, 84px); border-radius: var(--r-md);
+    background: var(--surface); border: 1.5px solid var(--line);
+    font-size: 32px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .06s, transform .06s;
+  }
+  .key:active { background: var(--none); transform: scale(.97); }
+  .key.erase { color: var(--ink-2); }
+  .key.erase .icon { width: 30px; height: 30px; stroke-width: 1.8; }
+  .key.ok { background: var(--mode); border-color: var(--mode); color: #fff; font-size: 24px; font-weight: 700; letter-spacing: .02em; }
+  .key.ok:active { filter: brightness(.88); }
+
+  /* Setting the hands */
+  .setter { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+  .dial { width: var(--dial); height: var(--dial); touch-action: none; cursor: grab; }
+  #play { --dial: clamp(150px, min(78vw, 42dvh), 440px); }
+  .set-side { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 480px; }
+  .set-steppers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .set-steppers .stepper { border-color: var(--line-2); justify-content: space-between; height: 52px; }
+  .set-steppers .stepper button { color: var(--mode); width: 52px; }
+  .set-steppers .stepper button:active { background: var(--mode-tint); }
+  .set-steppers .stepper output { min-width: 0; font-size: 16px; font-weight: 700; color: var(--ink-2); }
+  .ok-btn { width: 100%; background: var(--mode); color: #fff; height: 60px; }
+  .ok-btn:active { filter: brightness(.88); }
+
+  /* Landscape (iPad and phone): question left, answer area right */
+  @media (orientation: landscape) and (min-width: 540px) {
+    #play { max-width: 1180px; --qclock: clamp(110px, min(30vw, 100dvh - 290px), 420px); --dial: clamp(150px, min(42vw, 100dvh - 150px), 520px); }
+    .play-main { flex-direction: row; align-items: center; gap: clamp(20px, 4vw, 48px); }
+    .answer-pane { width: auto; }
+    .keypad { width: clamp(220px, 34vw, 380px); }
+    .key { height: clamp(38px, calc((100dvh - 150px) / 4), 84px); }
+    #play[data-kind="set"] .answer-pane { flex: 1; }
+    #play[data-kind="set"] .question-wrap { flex: 0 1 34%; }
+    .setter { flex-direction: row; justify-content: center; gap: clamp(14px, 3vw, 32px); }
+    .set-side { width: clamp(150px, 22vw, 240px); }
+    .set-steppers { grid-template-columns: 1fr; }
+    .words { font-size: clamp(24px, min(4.2vw, 8dvh), 56px); }
+  }
+
+  /* ---------- Phone ---------- */
+  @media (max-width: 560px) {
+    .screen {
+      gap: 20px;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    .bar { gap: 12px; }
+    .logo { width: 40px; height: 40px; border-radius: 11px; }
+    .logo svg { width: 22px; height: 22px; }
+    .brand { gap: 12px; }
+    .brand h1 { font-size: 22px; letter-spacing: -.4px; }
+    .results-btn { height: 44px; padding: 0 14px 0 12px; font-size: 15px; }
+    .hero h2 { font-size: 26px; letter-spacing: -.5px; }
+    .hero p { font-size: 16px; }
+    .levels { gap: 6px; margin-top: 10px; }
+    .level { padding: 10px 2px 8px; gap: 6px; border-radius: 12px; }
+    .level .clock { width: 30px; height: 30px; }
+    .level b { font-size: 15px; }
+    .types { margin-top: 10px; }
+    .type b { font-size: 17px; }
+    .modes { gap: 12px; }
+    .mode { padding: 20px; gap: 12px; }
+    .mode-icon { width: 44px; height: 44px; }
+    .mode-icon .icon { width: 22px; height: 22px; }
+    .mode h3 { font-size: 21px; }
+    .mode p { font-size: 15px; }
+    .stepper { height: 44px; }
+    .stepper button { width: 44px; }
+    .stepper output { min-width: 52px; font-size: 18px; }
+    .btn { height: 54px; font-size: 18px; padding: 0 12px; white-space: nowrap; }
+    .panel { padding: 18px; border-radius: 16px; }
+
+    #play { gap: 12px; }
+    .play-bar { gap: 10px; }
+    .icon-btn { width: 44px; height: 44px; }
+    .play-bar .label { font-size: 14px; }
+    .stats-line { gap: 6px; }
+    .stat { height: 40px; padding: 0 12px; font-size: 14px; gap: 4px; }
+    .stat b { font-size: 17px; }
+    .stat.timer { min-width: 88px; font-size: 17px; }
+    .stat.timer .icon { width: 18px; height: 18px; }
+    .play-main { gap: 12px; }
+    .question-wrap { gap: 10px; }
+    .ask { font-size: 15px; }
+    .tag { font-size: 16px; padding: 4px 12px; }
+    .answer-box { border-radius: 14px; border-width: 2.5px; }
+    .feedback { font-size: 17px; }
+    .keypad { gap: 8px; }
+    .key { font-size: 26px; border-radius: 12px; }
+    .key.ok { font-size: 20px; }
+    .key.erase .icon { width: 26px; height: 26px; }
+    .set-steppers { gap: 8px; }
+    .set-steppers .stepper { height: 46px; }
+    .set-steppers .stepper button { width: 44px; }
+    .ok-btn { height: 54px; }
+
+    .result-hero { padding: 28px 18px; }
+    .ring { width: 136px; height: 136px; margin-bottom: 8px; }
+    .ring .value b { font-size: 42px; }
+    .ring .value span { font-size: 14px; }
+    .result-hero h2 { font-size: 24px; }
+    .result-hero p { font-size: 16px; }
+    .mistake { font-size: 17px; padding: 8px 12px; }
+    .actions { gap: 10px; }
+
+    .cells { gap: 3px; }
+    .cells div { border-radius: 5px; font-size: clamp(9px, 2.8vw, 13px); }
+    .legend { gap: 6px 14px; font-size: 14px; }
+    .history { font-size: 14px; }
+    .history td, .history th { padding: 10px 2px; }
+    .history th { font-size: 11px; }
+  }
+  @media (max-width: 400px) {
+    .results-btn { width: 44px; padding: 0; justify-content: center; }
+    .results-btn span { display: none; }
+    .history .opt { display: none; }
+  }
+  /* Short portrait phones (iPhone SE): smaller clock and keys */
+  @media (orientation: portrait) and (max-height: 700px) {
+    #play { --qclock: clamp(100px, min(56vw, 24dvh), 300px); --dial: clamp(140px, min(76vw, 40dvh), 360px); }
+    .key { height: clamp(40px, 7dvh, 60px); }
+    .tag { font-size: 15px; padding: 3px 12px; }
+    .answer-box { font-size: clamp(30px, 6.6dvh, 50px); }
+    .question-wrap { gap: 6px; }
+    .words { font-size: clamp(24px, 5.4dvh, 40px); }
+    .feedback { font-size: 16px; }
+  }
+  /* Short landscape phones: tighten vertical spacing */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .screen { gap: 12px; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    .icon-btn { width: 40px; height: 40px; }
+    .stat { height: 36px; }
+    .bar, .play-bar { min-height: 40px; }
+    .keypad { gap: 6px; }
+    .question-wrap { gap: 6px; }
+    .ask { font-size: 14px; }
+    .feedback { font-size: 15px; }
+    .answer-box { font-size: clamp(26px, 10dvh, 44px); }
+    .set-side { gap: 6px; }
+    .set-steppers { gap: 6px; }
+    .set-steppers .stepper { height: 40px; }
+    .ok-btn { height: 46px; }
+    #play { --qclock: clamp(90px, min(30vw, 100dvh - 210px), 300px); --dial: clamp(140px, min(42vw, 100dvh - 84px), 360px); }
+  }
+
+  /* ---------- Result ---------- */
+  #result { justify-content: center; max-width: 720px; }
+  .result-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 24px; }
+  .ring { position: relative; width: 168px; height: 168px; margin-bottom: 12px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 12; }
+  .ring .track { stroke: var(--none); }
+  .ring .fill { stroke-linecap: round; transition: stroke-dashoffset .9s ease-out; }
+  .ring .value { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring .value b { font-size: 52px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; }
+  .ring .value span { font-size: 15px; font-weight: 600; color: var(--ink-2); margin-top: 4px; }
+  .result-hero h2 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.6px; }
+  .result-hero p { margin: 0; font-size: 18px; color: var(--ink-2); }
+  .badge {
+    margin-top: 12px; display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 999px; background: var(--gold-tint); color: #6e4f05; font-weight: 700; font-size: 17px;
+  }
+  .badge svg { width: 18px; height: 18px; fill: var(--gold); }
+  .mistakes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mistake {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 10px 14px;
+    font-size: 20px; font-weight: 700;
+  }
+  .mistake .clock { width: 28px; height: 28px; color: var(--ink); flex: none; }
+  .mistake s { color: var(--bad); font-weight: 600; font-size: 16px; }
+  .mistake.ok { background: var(--good-tint); border-color: var(--good-tint); }
+  .mistake.miss { background: var(--bad-tint); border-color: var(--bad-tint); }
+  .mistake .tag2 { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .hard-table td.slow { color: var(--bad); font-weight: 700; }
+  .stats-note { margin: 14px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ---------- Stats ---------- */
+  .overview { display: flex; flex-direction: column; gap: 16px; }
+  .ov-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+  .ov-title span { font-weight: 500; color: var(--ink-2); }
+  .cells { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
+  .cells div {
+    aspect-ratio: 1; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: clamp(11px, 1.8vw, 16px);
+  }
+  .cells .c0 { background: var(--none); color: var(--ink-3); font-weight: 600; }
+  .cells .c1 { background: var(--bad-tint); color: #9b2f1c; }
+  .cells .c2 { background: var(--mid-tint); color: #7b5503; }
+  .cells .c3 { background: var(--good); color: #fff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; font-size: 15px; color: var(--ink-2); font-weight: 500; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 16px; height: 16px; border-radius: 5px; }
+  .history { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .history td, .history th { padding: 12px 4px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .history tr:last-child td { border-bottom: 0; }
+  .history th { color: var(--ink-2); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .history td.wrap { white-space: normal; }
+  .history .sub { display: block; font-size: 13px; color: var(--ink-2); }
+  .empty-note { margin: 0; color: var(--ink-2); font-size: 16px; }
+  .danger { color: var(--bad); }
+  .center { display: flex; justify-content: center; }
+
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+  .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dial" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19l8-8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-erase" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+</svg>
+
+<!-- ============ START ============ -->
+<section id="home" class="screen active">
+  <div class="bar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><use href="#i-dial"/></svg></div>
+      <h1>Klockan</h1>
+    </div>
+    <button class="results-btn" id="openStats">
+      <svg class="icon"><use href="#i-chart"/></svg><span>Resultat</span>
+    </button>
+  </div>
+
+  <div class="hero">
+    <h2>Vad vill du öva på idag?</h2>
+    <p>Välj nivåer och uppgifter, och sedan hur du vill öva.</p>
+  </div>
+
+  <div>
+    <div class="group-head">
+      <p class="eyebrow">Nivåer</p>
+      <div>
+        <button class="text-btn" id="selAll">Välj alla</button>
+        <button class="text-btn" id="selNone">Rensa</button>
+      </div>
+    </div>
+    <div class="levels" id="levels"></div>
+    <div class="types" id="types"></div>
+    <p class="hint" id="pickHint"></p>
+  </div>
+
+  <div>
+    <p class="eyebrow">Övning</p>
+    <div class="modes">
+      <div class="mode calm">
+        <div class="mode-icon"><svg class="icon"><use href="#i-leaf"/></svg></div>
+        <h3>Lugn övning</h3>
+        <p class="grow">Ingen tidtagning. Svarar du fel får du försöka igen, och svåra tider kommer tillbaka lite senare.</p>
+        <button class="btn calm" id="startPractice">Börja öva</button>
+      </div>
+
+      <div class="mode fast">
+        <div class="mode-icon"><svg class="icon"><use href="#i-clock"/></svg></div>
+        <h3>Tidsutmaning</h3>
+        <div class="settings grow">
+          <div class="setting">
+            <label>Uppgifter</label>
+            <div class="stepper">
+              <button data-step="count" data-dir="-1" aria-label="Färre uppgifter"><svg class="icon"><use href="#i-minus"/></svg></button>
+              <output id="countOut">20</output>
+              <button data-step="count" data-dir="1" aria-label="Fler uppgifter"><svg class="icon"><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <div class="setting">
+            <label>Tid</label>
+            <div class="stepper">
+              <button data-step="time" data-dir="-1" aria-label="Kortare tid"><svg class="icon"><use href="#i-minus"/></svg></button>
+              <output id="timeOut">3:00</output>
+              <button data-step="time" data-dir="1" aria-label="Längre tid"><svg class="icon"><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <div class="record" id="recordLine"></div>
+        </div>
+        <button class="btn fast" id="startChallenge">Starta</button>
+      </div>
+
+      <div class="mode focus">
+        <div class="mode-icon"><svg class="icon"><use href="#i-target"/></svg></div>
+        <div class="focus-body">
+          <h3>Mina svåraste</h3>
+          <p id="hardText"></p>
+          <div class="hard-list" id="hardList"></div>
+          <div class="unlock" id="unlock">
+            <div class="unlock-bar"><div id="unlockFill"></div></div>
+            <span id="unlockText"></span>
+          </div>
+        </div>
+        <button class="btn focus" id="startHardest"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAY ============ -->
+<section id="play" class="screen" data-mode="practice" data-kind="type">
+  <div class="play-bar">
+    <button class="icon-btn" id="quit" aria-label="Avsluta"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="middle">
+      <div class="label" id="progressLabel"></div>
+      <div class="progress" id="progressBar"><div></div></div>
+    </div>
+    <div class="stats-line" id="statsLine"></div>
+  </div>
+
+  <div class="play-main">
+    <div class="question-wrap">
+      <p class="ask" id="ask"></p>
+      <div class="prompt" id="prompt"></div>
+      <div class="answer-box" id="answer"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="answer-pane">
+      <div class="keypad" id="keypad"></div>
+      <div class="setter">
+        <div class="dial" id="dial"></div>
+        <div class="set-side">
+          <div class="set-steppers">
+            <div class="stepper">
+              <button data-set="-60" aria-label="En timme bakåt"><svg class="icon"><use href="#i-minus"/></svg></button>
+              <output>Timme</output>
+              <button data-set="60" aria-label="En timme framåt"><svg class="icon"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="stepper">
+              <button data-set="-1" aria-label="Minutvisaren bakåt"><svg class="icon"><use href="#i-minus"/></svg></button>
+              <output id="minStepOut">Minut</output>
+              <button data-set="1" aria-label="Minutvisaren framåt"><svg class="icon"><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <button class="btn ok-btn" id="setOk">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="result" class="screen">
+  <div class="panel result-hero" id="resultHero"></div>
+  <div class="panel" id="mistakesCard">
+    <p class="eyebrow" id="mistakesTitle">Öva lite mer på</p>
+    <div class="mistakes" id="mistakes"></div>
+  </div>
+  <div class="actions">
+    <button class="btn outline" id="toHome">Till start</button>
+    <button class="btn ink" id="again">Spela igen</button>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section id="stats" class="screen">
+  <div class="bar">
+    <button class="icon-btn" id="statsBack" aria-label="Tillbaka"><svg class="icon"><use href="#i-back"/></svg></button>
+    <span class="title">Resultat</span>
+  </div>
+  <div class="panel">
+    <p class="eyebrow">Så bra sitter tiderna</p>
+    <div class="overview" id="overview"></div>
+    <div class="legend">
+      <span><i style="background:var(--good)"></i>Sitter</span>
+      <span><i style="background:var(--mid-tint)"></i>Nästan</span>
+      <span><i style="background:var(--bad-tint)"></i>Öva mer</span>
+      <span><i style="background:var(--none)"></i>Inte övat än</span>
+    </div>
+  </div>
+  <div class="panel">
+    <p class="eyebrow">Svårast just nu</p>
+    <div id="hardWrap"></div>
+  </div>
+  <div class="panel">
+    <p class="eyebrow">Senaste tidsutmaningarna</p>
+    <div id="historyWrap"></div>
+  </div>
+  <div class="center">
+    <button class="text-btn danger" id="resetAll">Nollställ all statistik</button>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Levels and task types ----------
+  // A level is a set of minute values. "ex" is an example time (minutes after 12:00) for the chip icon.
+  const LEVELS = [
+    { id: "hel",   name: "Hel",   ex: 180 },
+    { id: "halv",  name: "Halv",  ex: 210 },
+    { id: "kvart", name: "Kvart", ex: 195 },
+    { id: "fem",   name: "5 min", ex: 200 },
+    { id: "min",   name: "1 min", ex: 187 }
+  ];
+  const TYPES = [
+    { id: "read", name: "Läs klockan",   short: "Läs",   desc: "Skriv tiden med siffror" },
+    { id: "set",  name: "Ställ klockan", short: "Ställ", desc: "Dra i visarna" },
+    { id: "h24",  name: "24-timmars",    short: "24 h",  desc: "Eftermiddag och kväll" }
+  ];
+  const LEVEL_IDS = LEVELS.map(l => l.id), TYPE_IDS = TYPES.map(t => t.id);
+  const levelOf = (m) => m === 0 ? "hel" : m === 30 ? "halv" : m === 15 || m === 45 ? "kvart" : m % 5 === 0 ? "fem" : "min";
+
+  // ---------- Storage ----------
+  // Saved results must survive every app update:
+  //  - KEY never changes. A new data shape is handled by bumping SCHEMA and adding a step to migrate().
+  //  - Every field is validated on its own, so one bad field never resets the rest.
+  //  - Unknown fields are kept, so an older cached version never deletes data a newer version saved.
+  //  - Before an upgrade, the previous data is copied to BACKUP_KEY.
+  const KEY = "klockan.v1";
+  const BACKUP_KEY = "klockan.backup";
+  const SCHEMA = 1;   // 1: original
+  const defaults = () => ({
+    schema: SCHEMA,
+    levels: ["hel", "halv", "kvart"],
+    types: ["read", "set"],
+    count: 20,
+    time: 180,
+    facts: {},     // fact key (see factKey) -> { r, w, last: [true,false,...], t: [answer ms, ...] }
+    history: [],   // { date, levels, types, count, time, right, answered, used }
+    records: {}    // settingsKey -> { right, used }
+  });
+
+  const isNum = (x) => typeof x === "number" && isFinite(x);
+  const numList = (x) => Array.isArray(x) ? x.filter(isNum) : [];
+  const idList = (x, known) => Array.isArray(x) ? known.filter(id => x.includes(id)) : null;
+  function cleanFact(f) {
+    if (!f || typeof f !== "object") return null;
+    const out = Object.assign({}, f);          // keep unknown fields
+    out.r = isNum(f.r) ? f.r : 0;
+    out.w = isNum(f.w) ? f.w : 0;
+    out.last = Array.isArray(f.last) ? f.last.filter(x => typeof x === "boolean") : [];
+    if ("t" in f) out.t = numList(f.t);
+    return out;
+  }
+  const FACT_RE = /^(read|set):x?\d\d$|^h24:\d\d$/;
+  function migrate(raw) {
+    const d = defaults();
+    if (!raw || typeof raw !== "object") return d;
+    const out = Object.assign({}, raw);        // keep unknown fields
+    out.levels = idList(raw.levels, LEVEL_IDS) || d.levels;
+    out.types = idList(raw.types, TYPE_IDS) || d.types;
+    out.count = isNum(raw.count) && raw.count > 0 ? raw.count : d.count;
+    out.time = isNum(raw.time) && raw.time > 0 ? raw.time : d.time;
+    out.facts = {};
+    if (raw.facts && typeof raw.facts === "object") {
+      for (const [k, f] of Object.entries(raw.facts)) {
+        const c = cleanFact(f);
+        if (c && FACT_RE.test(k)) out.facts[k] = c;
+      }
+    }
+    out.history = Array.isArray(raw.history) ? raw.history.filter(h => h && typeof h === "object" && Array.isArray(h.levels)) : [];
+    out.records = raw.records && typeof raw.records === "object" ? raw.records : {};
+    // Schema steps go here, e.g. if ((raw.schema || 1) < 2) { ... }
+    out.schema = Math.max(SCHEMA, isNum(raw.schema) ? raw.schema : 1);
+    return out;
+  }
+  function load() {
+    let text = null, raw = null;
+    try { text = localStorage.getItem(KEY); } catch {}
+    if (text) {
+      try { raw = JSON.parse(text); } catch {
+        // Unreadable: keep the original text aside instead of overwriting it
+        try { localStorage.setItem(BACKUP_KEY + ".unreadable", text); } catch {}
+      }
+    }
+    const data = migrate(raw);
+    if (raw && (raw.schema || 1) < SCHEMA) {
+      try { localStorage.setItem(BACKUP_KEY, text); } catch {}
+    }
+    return data;
+  }
+  const store = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+  save();
+  // Ask the browser not to clear saved results under storage pressure
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+    if (id !== "result") document.querySelectorAll(".confetti").forEach(c => c.remove());
+    window.scrollTo(0, 0);
+  };
+  const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const pad = (n) => String(n).padStart(2, "0");
+  const rand = (n) => Math.floor(Math.random() * n);
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  // ---------- Telling the time in Swedish ----------
+  const NUM = ["noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio", "elva", "tolv",
+               "tretton", "fjorton", "femton", "sexton", "sjutton", "arton", "nitton"];
+  const mins = (n) => n === 1 ? "en minut" : `${NUM[n]} minuter`;
+  // h = 1..12 (the hour the hour hand has passed), m = 0..59
+  function says(h, m) {
+    const H = NUM[h], N = NUM[h % 12 + 1];
+    switch (m) {
+      case 0: return `klockan ${H}`;
+      case 5: return `fem över ${H}`;
+      case 10: return `tio över ${H}`;
+      case 15: return `kvart över ${H}`;
+      case 20: return `tjugo över ${H}`;
+      case 25: return `fem i halv ${N}`;
+      case 30: return `halv ${N}`;
+      case 35: return `fem över halv ${N}`;
+      case 40: return `tjugo i ${N}`;
+      case 45: return `kvart i ${N}`;
+      case 50: return `tio i ${N}`;
+      case 55: return `fem i ${N}`;
+    }
+    if (m < 20) return `${mins(m)} över ${H}`;
+    if (m < 30) return `${mins(30 - m)} i halv ${N}`;
+    if (m < 40) return `${mins(m - 30)} över halv ${N}`;
+    return `${mins(60 - m)} i ${N}`;
+  }
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // Part of day for 24-hour tasks (always 12:00-23:59)
+  const dayPart = (H) => H === 12 ? "mitt på dagen" : H < 18 ? "på eftermiddagen" : "på kvällen";
+  const SLOT_NAME = { 0: "hel", 5: "fem över", 10: "tio över", 15: "kvart över", 20: "tjugo över", 25: "fem i halv",
+                      30: "halv", 35: "fem över halv", 40: "tjugo i", 45: "kvart i", 50: "tio i", 55: "fem i" };
+
+  // ---------- Analog clock ----------
+  // viewBox is centred on 0,0 so hands rotate around the centre with a plain CSS rotate().
+  const handStyle = (t) => ({ h: `transform:rotate(${t / 2}deg)`, m: `transform:rotate(${t * 6}deg)` });
+  function clockMarkup(t, o = {}) {
+    const st = handStyle(t);
+    let s = `<svg class="clock${o.mini ? " mini" : ""}" viewBox="-100 -100 200 200" aria-hidden="true">`;
+    if (o.mini) {
+      s += `<circle class="face" r="92"/>`;
+      for (let i = 0; i < 12; i += 3) {
+        const a = i * Math.PI / 6, x = Math.sin(a), y = -Math.cos(a);
+        s += `<line class="tick" x1="${(x * 66).toFixed(1)}" y1="${(y * 66).toFixed(1)}" x2="${(x * 80).toFixed(1)}" y2="${(y * 80).toFixed(1)}"/>`;
+      }
+      s += `<line class="hh" x1="0" y1="0" x2="0" y2="-40" style="${st.h}"/><line class="mh" x1="0" y1="0" x2="0" y2="-64" style="${st.m}"/>`;
+      return s + `</svg>`;
+    }
+    s += `<circle class="face" r="96"/>`;
+    for (let i = 0; i < 60; i++) {
+      const a = i * Math.PI / 30, x = Math.sin(a), y = -Math.cos(a), hr = i % 5 === 0;
+      const r1 = hr ? 79 : 85;
+      s += `<line class="tick${hr ? " h" : ""}" x1="${(x * r1).toFixed(2)}" y1="${(y * r1).toFixed(2)}" x2="${(x * 90).toFixed(2)}" y2="${(y * 90).toFixed(2)}"/>`;
+    }
+    for (let n = 1; n <= 12; n++) {
+      const a = n * Math.PI / 6;
+      s += `<text class="num" x="${(Math.sin(a) * 66).toFixed(2)}" y="${(-Math.cos(a) * 66).toFixed(2)}">${n}</text>`;
+    }
+    if (o.ghost) s += `<g class="ghost"><line class="hh" x1="0" y1="10" x2="0" y2="-46"/><line class="mh" x1="0" y1="12" x2="0" y2="-74"/></g>`;
+    s += `<g class="hands"><line class="hh" x1="0" y1="12" x2="0" y2="-46" style="${st.h}"/>`
+       + `<line class="mh" x1="0" y1="14" x2="0" y2="-74" style="${st.m}"/></g>`
+       + `<circle class="hub" r="6"/><circle class="hub2" r="2.2"/></svg>`;
+    return s;
+  }
+  function setHands(svg, t, sel = ".hands") {
+    const st = handStyle(t), g = svg.querySelector(sel);
+    g.querySelector(".hh").setAttribute("style", st.h);
+    g.querySelector(".mh").setAttribute("style", st.m);
+  }
+
+  // ---------- Home ----------
+  const COUNT_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100];
+  const TIME_STEPS = [30, 60, 90, 120, 150, 180, 240, 300, 420, 600];
+
+  function toggle(list, id, known) {
+    return list.includes(id) ? list.filter(x => x !== id) : known.filter(x => x === id || list.includes(x));
+  }
+  function renderPickers() {
+    const lv = $("levels");
+    lv.innerHTML = "";
+    for (const l of LEVELS) {
+      const b = document.createElement("button");
+      b.className = "chip level";
+      b.innerHTML = clockMarkup(l.ex, { mini: true }) + `<b>${l.name}</b>`;
+      b.setAttribute("aria-pressed", store.levels.includes(l.id));
+      b.onclick = () => { store.levels = toggle(store.levels, l.id, LEVEL_IDS); save(); renderHome(); };
+      lv.appendChild(b);
+    }
+    const ty = $("types");
+    ty.innerHTML = "";
+    for (const t of TYPES) {
+      const b = document.createElement("button");
+      b.className = "chip type";
+      b.innerHTML = `<b>${t.name}</b><span>${t.desc}</span>`;
+      b.setAttribute("aria-pressed", store.types.includes(t.id));
+      b.onclick = () => { store.types = toggle(store.types, t.id, TYPE_IDS); save(); renderHome(); };
+      ty.appendChild(b);
+    }
+  }
+  const levelNames = (ids) => ids.length === LEVELS.length ? "Alla nivåer" : LEVELS.filter(l => ids.includes(l.id)).map(l => l.name).join(", ");
+  const typeNames = (ids) => TYPES.filter(t => ids.includes(t.id)).map(t => t.short).join(", ");
+  function listWords(xs) { return xs.length === 1 ? xs[0] : xs.slice(0, -1).join(", ") + " och " + xs[xs.length - 1]; }
+
+  const settingsKey = () => `${store.levels.join(",")}|${store.types.join(",")}|${store.count}|${store.time}`;
+  const canPlay = () => store.levels.length > 0 && store.types.length > 0;
+
+  function renderHome() {
+    renderPickers();
+    $("countOut").textContent = store.count;
+    $("timeOut").textContent = fmtTime(store.time);
+    const ok = canPlay();
+    $("startPractice").disabled = !ok;
+    $("startChallenge").disabled = !ok;
+    $("pickHint").textContent = !store.levels.length ? "Välj minst en nivå för att börja."
+      : !store.types.length ? "Välj minst en sorts uppgift för att börja."
+      : `Du övar på ${listWords(LEVELS.filter(l => store.levels.includes(l.id)).map(l => l.name.toLowerCase()))}.`;
+    renderHardCard();
+    const rec = store.records[settingsKey()];
+    $("recordLine").innerHTML = rec && ok
+      ? `<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Rekord: ${rec.right} rätt på ${fmtTime(rec.used)}` : "";
+  }
+
+  function nearestIndex(steps, v) {
+    let best = 0;
+    steps.forEach((s, i) => { if (Math.abs(s - v) < Math.abs(steps[best] - v)) best = i; });
+    return best;
+  }
+  document.querySelectorAll("[data-step]").forEach(btn => {
+    btn.onclick = () => {
+      const which = btn.dataset.step, dir = +btn.dataset.dir;
+      const steps = which === "count" ? COUNT_STEPS : TIME_STEPS;
+      const i = Math.max(0, Math.min(steps.length - 1, nearestIndex(steps, store[which]) + dir));
+      store[which] = steps[i];
+      save(); renderHome();
+    };
+  });
+  $("selAll").onclick = () => { store.levels = [...LEVEL_IDS]; save(); renderHome(); };
+  $("selNone").onclick = () => { store.levels = []; save(); renderHome(); };
+
+  // ---------- Facts ----------
+  // A "fact" is what statistics are kept for. The hour is rarely the hard part, the minute position is:
+  //  - read/set: the minute slot, "read:45" (kvart i), or "read:x20" for single minutes 21-24.
+  //  - h24: the 24-hour hour, "h24:15" (15:xx = three in the afternoon).
+  // Each question is a concrete time made from a fact, with a random hour.
+  const factKey = (f) => f.type === "h24" ? `h24:${pad(f.H)}` : `${f.type}:${f.x ? "x" : ""}${pad(f.s)}`;
+  function parseKey(k) {
+    const [type, rest] = k.split(":");
+    if (type === "h24") return { type, H: +rest };
+    return { type, x: rest[0] === "x", s: +rest.replace("x", "") };
+  }
+  function factLabel(f) {
+    const t = TYPES.find(x => x.id === f.type).short;
+    if (f.type === "h24") return `${t} · ${f.H}:xx`;
+    if (f.x) return `${t} · :${pad(f.s + 1)}–:${pad(f.s + 4)}`;
+    return `${t} · ${SLOT_NAME[f.s]}`;
+  }
+  const minutesFor = (levels) => Array.from({ length: 60 }, (_, m) => m).filter(m => levels.includes(levelOf(m)));
+  function allFacts(levels = store.levels, types = store.types) {
+    const list = [];
+    for (const type of ["read", "set"]) {
+      if (!types.includes(type)) continue;
+      for (let s = 0; s < 60; s += 5) if (levels.includes(levelOf(s))) list.push({ type, s, x: false });
+      if (levels.includes("min")) for (let s = 0; s < 60; s += 5) list.push({ type, s, x: true });
+    }
+    if (types.includes("h24") && levels.length) for (let H = 12; H < 24; H++) list.push({ type: "h24", H });
+    return list;
+  }
+  // Turns a fact into a concrete question
+  function makeTask(f, levels, avoidH) {
+    let h, m, H;
+    if (f.type === "h24") {
+      H = f.H; h = H % 12 || 12;
+      const ms = minutesFor(levels.length ? levels : LEVEL_IDS);
+      m = ms[rand(ms.length)];
+    } else {
+      do h = 1 + rand(12); while (h === avoidH);
+      m = f.x ? f.s + 1 + rand(4) : f.s;
+    }
+    const r = Math.random();
+    const prompt = f.type === "read" ? (r < 0.7 ? "clock" : "words")
+                 : f.type === "set" ? (r < 0.6 ? "words" : "digital")
+                 : (r < 0.5 ? "clock" : "words");
+    return { f, type: f.type, h, m, H, prompt };
+  }
+  const target12 = (q) => (q.h % 12) * 60 + q.m;          // 0..719
+  const answerText = (q) => q.type === "h24" ? `${pad(q.H)}:${pad(q.m)}` : `${pad(q.h)}:${pad(q.m)}`;
+  const saysFull = (q) => q.type === "h24" ? `${says(q.h, q.m)} ${dayPart(q.H)}` : says(q.h, q.m);
+
+  function recentMisses(f) {
+    const s = store.facts[factKey(f)];
+    return s && s.last ? s.last.slice(-5).filter(x => !x).length : 0;
+  }
+  function record(f, ok, ms = null) {
+    const k = factKey(f);
+    const s = store.facts[k] || (store.facts[k] = { r: 0, w: 0, last: [] });
+    ok ? s.r++ : s.w++;
+    s.last = [...(s.last || []), ok].slice(-8);
+    if (ms != null) s.t = [...(s.t || []), Math.round(ms)].slice(-8);
+  }
+
+  // ---------- Answer time ----------
+  // Time from the question appearing to pressing OK, for correct first attempts only.
+  // Typing hh:mm takes time too, so the three digits after the first get a small allowance.
+  // Setting the hands is compared only with other "set" answers (see analyse()).
+  // Times are dropped if the app was in the background during the question or
+  // if it took over a minute: the child was clearly doing something else.
+  const TYPE_MS = 350, MAX_MS = 60000;
+  function answerTime() {
+    if (!game || game.interrupted) return null;
+    const raw = performance.now() - game.qStart;
+    if (raw > MAX_MS) return null;
+    return Math.max(300, raw - (game.q.type === "set" ? 0 : TYPE_MS * 3));
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden && game) game.interrupted = true; });
+
+  // ---------- Difficulty ----------
+  const median = (xs) => {
+    if (!xs.length) return null;
+    const v = [...xs].sort((x, y) => x - y), m = v.length >> 1;
+    return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+  };
+  // Scores every practised fact. Two signals:
+  //  - errors: share of misses among the last 6 answers (smoothed, so 1 miss of 1 is not "100 %")
+  //  - slowness: the fact's median time compared with the child's own typical time for that task type
+  // The typical time is the median over all facts of the type (or over everything while a type has
+  // few answers), which is robust to the odd slow answer. Remaining outliers (over 4x typical,
+  // at least 8 s) are ignored, since the child was most likely distracted, and each fact uses
+  // the median of its last 5 times.
+  // Data needed before "Mina svåraste" unlocks
+  const NEED_FACTS = 8, NEED_TIMES = 10, TYPE_POOL = 6;
+  function analyse() {
+    const entries = Object.entries(store.facts).filter(([, s]) => s.last && s.last.length);
+    const pool = entries.flatMap(([, s]) => (s.t || []).slice(-5));
+    const overall = pool.length >= 10 ? median(pool) : null;
+    const bases = {};
+    for (const t of TYPE_IDS) {
+      const p = entries.filter(([k]) => k.startsWith(t + ":")).flatMap(([, s]) => (s.t || []).slice(-5));
+      const base = p.length >= TYPE_POOL ? median(p) : overall;
+      bases[t] = { base, cap: base ? Math.max(8000, base * 4) : 20000, n: p.length };
+    }
+    const list = entries.map(([k, s]) => {
+      const f = parseKey(k), { base, cap } = bases[f.type];
+      const recent = s.last.slice(-6);
+      const misses = recent.filter(x => !x).length;
+      const all = (s.t || []).slice(-5);
+      const times = all.filter(t => t <= cap);
+      const med = median(times);
+      const ratio = base && med ? med / base : 1;
+      const errScore = 2 * misses / (recent.length + 1);
+      // Only clearly slower than usual counts: 1.2x typical gives 0, 2.2x gives 1. One timing counts less.
+      const slowScore = Math.min(1.5, Math.max(0, ratio - 1.2)) * (times.length >= 2 ? 1 : 0.6);
+      return { k, f, misses, n: recent.length, med, ratio, ignored: all.length - times.length,
+               score: errScore + slowScore };
+    }).sort((x, y) => y.score - x.score);
+    return { bases, list, ready: entries.length >= NEED_FACTS && pool.length >= NEED_TIMES,
+             answers: pool.length, seen: entries.length };
+  }
+  // Facts that clearly stand out as hard
+  const HARD = 0.25;
+  // The set to train: up to 10 clearly hard facts, topped up with the next hardest to at least 5
+  // so a session doesn't just repeat two or three facts over and over.
+  function hardestSet(an) {
+    const set = an.list.filter(x => x.score >= HARD).slice(0, 10);
+    for (const x of an.list) { if (set.length >= 5) break; if (!set.includes(x)) set.push(x); }
+    return set;
+  }
+  const fmtSec = (ms) => (ms / 1000).toFixed(1).replace(".", ",") + " s";
+
+  function renderHardCard() {
+    const an = analyse(), btn = $("startHardest");
+    btn.disabled = !an.ready;
+    btn.closest(".mode").classList.toggle("locked", !an.ready);
+    if (!an.ready) {
+      // Show the mode as locked, with progress towards unlocking it
+      const left = Math.max(NEED_TIMES - an.answers, NEED_FACTS - an.seen);
+      const done = Math.min(an.answers, NEED_TIMES) + Math.min(an.seen, NEED_FACTS);
+      $("hardText").textContent = "Öva i de andra lägena först, så lär sig appen vilka tider som är svårast för dig.";
+      $("hardList").innerHTML = "";
+      $("unlockFill").style.width = `${(done / (NEED_TIMES + NEED_FACTS)) * 100}%`;
+      $("unlockText").textContent = `${left} svar kvar`;
+      btn.innerHTML = `<svg class="icon"><use href="#i-lock"/></svg>Låst`;
+      return;
+    }
+    btn.textContent = "Träna";
+    const top = an.list.filter(x => x.score >= HARD).slice(0, 6);
+    $("hardText").textContent = top.length
+      ? "Tränar på de tider du oftast svarar fel på eller behöver fundera längst på. Just nu:"
+      : "Inga tider sticker ut just nu. Du kan ändå träna på de som är lite svårare än de andra.";
+    $("hardList").innerHTML = top.map(x => `<span>${factLabel(x.f)}</span>`).join("");
+  }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = rand(i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  // Two facts are "alike" if they ask about the same minute position or the same 24-hour hour
+  const alike = (f, g) => f.type === "h24" ? g.type === "h24" && f.H === g.H : g.type !== "h24" && f.s === g.s && f.x === g.x;
+
+  // Deals facts like a shuffled deck: every fact once per round before any repeats.
+  // `extras(f)` = how many extra cards a fact gets (used to repeat hard facts a bit more).
+  // When drawing, it avoids facts seen in the last few questions and, when possible,
+  // a fact like the previous one (same minute position in another task type).
+  function makeDealer(facts, extras = () => 0) {
+    let deck = [];
+    const history = [];
+    const gap = Math.min(4, Math.floor(facts.length / 2));
+    // Adds one shuffled round to the end of the deck
+    const refill = () => {
+      const round = [];
+      for (const f of facts) for (let i = 0, n = 1 + extras(f); i < n; i++) round.push(f);
+      deck.push(...shuffle(round));
+    };
+    return {
+      draw() {
+        if (!deck.length) refill();
+        const prev = history[history.length - 1];
+        const recent = new Set(history.slice(-gap).map(factKey));
+        const fresh = (f) => !recent.has(factKey(f));
+        const pick = () => {
+          const i = deck.findIndex(f => fresh(f) && !(prev && alike(f, prev)));
+          return i >= 0 ? i : deck.findIndex(fresh);
+        };
+        let i = pick();
+        // Only recent cards left (a small deck with extra cards): borrow from the next round
+        if (i < 0) { refill(); i = pick(); }
+        if (i < 0) i = 0;
+        return deck.splice(i, 1)[0];
+      },
+      seen(f) { history.push(f); if (history.length > 10) history.shift(); }
+    };
+  }
+  // Read-only hooks for the automated tests
+  window.__klockan = { makeDealer, allFacts, factKey, analyse, hardestSet, says, store, game: () => game, setT: () => setT };
+
+  // ---------- Game state ----------
+  let game = null;
+  let timerId = null;
+
+  function startPractice() {
+    if (!canPlay()) return;
+    game = {
+      mode: "practice", levels: [...store.levels], queue: [], right: 0, wrong: 0, streak: 0,
+      tries: 0, mustType: false, today: new Map(),
+      // Facts missed recently get one extra card per round (two if missed often)
+      dealer: makeDealer(allFacts(), f => Math.min(2, recentMisses(f)))
+    };
+    show("play"); nextQuestion();
+  }
+
+  function startChallenge() {
+    if (!canPlay()) return;
+    const dealer = makeDealer(allFacts());
+    const list = [];
+    let lastH = 0;
+    for (let i = 0; i < store.count; i++) {
+      const f = dealer.draw();
+      dealer.seen(f);
+      const q = makeTask(f, store.levels, lastH);
+      lastH = q.h;
+      list.push(q);
+    }
+    game = {
+      mode: "challenge", list, i: 0, right: 0, answered: 0, mistakes: [],
+      total: store.count, time: store.time, start: performance.now(), locked: false, ended: false
+    };
+    show("play"); showQuestion(list[0]); tick();
+    timerId = setInterval(tick, 200);
+  }
+
+  function startHardest() {
+    const an = analyse();
+    if (!an.ready) return;
+    const set = hardestSet(an);
+    const score = new Map(set.map(x => [x.k, x.score]));
+    // The minutes used in the 24-hour tasks: every level the child has practised so far
+    const used = new Set();
+    for (const k of Object.keys(store.facts)) { const f = parseKey(k); if (f.type !== "h24") used.add(f.x ? "min" : levelOf(f.s)); }
+    game = {
+      mode: "hardest", levels: used.size ? LEVEL_IDS.filter(l => used.has(l)) : [...store.levels],
+      queue: [], right: 0, wrong: 0, streak: 0,
+      tries: 0, mustType: false, total: 20, asked: 0,
+      focus: set.map(x => x.f), today: new Map(),
+      // The hardest of the hard get extra cards
+      dealer: makeDealer(set.map(x => x.f), f => {
+        const sc = score.get(factKey(f)); return sc >= 1 ? 2 : sc >= 0.5 ? 1 : 0;
+      })
+    };
+    show("play"); nextQuestion();
+  }
+
+  function pickPractice() {
+    // Missed questions come back after a couple of others
+    game.queue.forEach(q => q.wait--);
+    const due = game.queue.findIndex(q => q.wait <= 0);
+    if (due >= 0) {
+      const q = game.queue.splice(due, 1)[0].q;
+      game.dealer.seen(q.f);
+      return Object.assign({}, q, { prompt: q.prompt });
+    }
+    const f = game.dealer.draw();
+    game.dealer.seen(f);
+    return makeTask(f, game.levels, game.q && game.q.h);
+  }
+
+  function nextQuestion() {
+    if (game.mode !== "challenge") {
+      if (game.mode === "hardest" && game.asked >= game.total) return endPractice();
+      game.asked = (game.asked || 0) + 1;
+      game.tries = 0; game.mustType = false;
+      showQuestion(pickPractice());
+    } else {
+      game.i++;
+      if (game.i >= game.total) return endChallenge();
+      showQuestion(game.list[game.i]);
+    }
+  }
+
+  // ---------- Question view ----------
+  let input = "";
+  let setT = 0;            // the dial's time in minutes, not wrapped, so the hands never spin backwards
+  const dial = $("dial");
+  dial.innerHTML = clockMarkup(0, { ghost: true });
+  const dialSvg = dial.firstElementChild;
+
+  function showQuestion(q) {
+    game.q = q; input = "";
+    game.qStart = performance.now(); game.interrupted = document.hidden;
+    const kind = q.type === "set" ? "set" : "type";
+    $("play").dataset.kind = kind;
+    $("ask").textContent = q.type === "set" ? "Ställ klockan på"
+      : q.type === "h24" ? (q.prompt === "clock" ? "Vad är klockan? Svara med 24 timmar" : "Skriv tiden med 24 timmar")
+      : (q.prompt === "clock" ? "Vad är klockan?" : "Skriv tiden med siffror");
+    let html;
+    if (q.prompt === "clock") {
+      html = clockMarkup(target12(q));
+      if (q.type === "h24") html += `<span class="tag"><svg class="icon"><use href="#i-${q.H < 18 ? "sun" : "moon"}"/></svg>${cap(dayPart(q.H))}</span>`;
+    } else if (q.prompt === "digital") {
+      html = `<div class="digital">${answerText(q)}</div>`;
+    } else if (q.type === "h24") {
+      html = `<div class="words">${cap(says(q.h, q.m))}<span class="part">${dayPart(q.H)}</span></div>`;
+    } else {
+      html = `<div class="words">${cap(says(q.h, q.m))}</div>`;
+    }
+    $("prompt").innerHTML = html;
+    if (kind === "set") {
+      game.snap = q.f.x ? 1 : 5;
+      $("minStepOut").textContent = game.snap === 1 ? "1 min" : "5 min";
+      setT = 0;
+      dialSvg.classList.remove("show-ghost", "right", "wrong", "anim");
+      setHands(dialSvg, setT);
+    }
+    setFeedback("", "");
+    renderAnswer("");
+    renderStatus();
+  }
+  function renderAnswer(state) {
+    const box = $("answer");
+    let html = "";
+    for (let i = 0; i < 4; i++) {
+      if (i === 2) html += `<span class="colon">:</span>`;
+      const c = input[i];
+      html += c != null ? `<span class="d">${c}</span>`
+        : `<span class="d empty${i === input.length && !state ? " cur" : ""}">–</span>`;
+    }
+    box.innerHTML = html;
+    box.className = "answer-box" + (input === "" || state ? "" : " typing") + (state ? " " + state : "");
+  }
+  function setFeedback(html, cls) {
+    const f = $("feedback");
+    f.innerHTML = html; f.className = "feedback " + cls;
+  }
+  function renderStatus() {
+    const s = $("statsLine"), bar = $("progressBar");
+    $("play").dataset.mode = game.mode;
+    if (game.mode !== "challenge") {
+      const hard = game.mode === "hardest";
+      bar.style.display = hard ? "" : "none";
+      bar.firstElementChild.style.width = hard ? `${((game.asked - 1) / game.total) * 100}%` : "0";
+      $("progressLabel").textContent = hard ? `Uppgift ${game.asked} av ${game.total}` : "";
+      s.innerHTML = (game.streak >= 3 ? `<span class="stat streak"><b>${game.streak}</b> i rad</span>` : "")
+        + `<span class="stat good"><b>${game.right}</b> rätt</span><span class="stat bad"><b>${game.wrong}</b> fel</span>`;
+    } else {
+      bar.style.display = "";
+      bar.firstElementChild.style.width = `${(game.answered / game.total) * 100}%`;
+      $("progressLabel").textContent = `Uppgift ${Math.min(game.i + 1, game.total)} av ${game.total}`;
+      s.innerHTML = `<span class="stat timer" id="timePill"><svg class="icon"><use href="#i-clock"/></svg><span></span></span>`;
+      tick();
+    }
+  }
+  function tick() {
+    if (!game || game.mode !== "challenge" || game.ended) return;
+    const left = Math.max(0, game.time - (performance.now() - game.start) / 1000);
+    const pill = $("timePill");
+    if (pill) {
+      pill.lastElementChild.textContent = fmtTime(Math.ceil(left));
+      pill.classList.toggle("low", left <= 10);
+    }
+    if (left <= 0) endChallenge();
+  }
+
+  // Keypad input: four digits, hh:mm. A first digit of 3-9 can only be an hour, so "0" is added in front.
+  function press(k) {
+    if (!game || game.locked || !game.q || game.q.type === "set") return;
+    if (k === "⌫") input = input.slice(0, -1);
+    else if (k === "OK") return submit();
+    else {
+      const n = input.length;
+      if (n >= 4) return;
+      if (n === 0 && +k > 2) input = "0" + k;
+      else if ((n === 1 && input[0] === "2" && +k > 3) || (n === 2 && +k > 5)) { animate($("answer"), "shake"); return; }
+      else input += k;
+    }
+    renderAnswer("");
+  }
+
+  function animate(el, cls) {
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  }
+
+  // Is the current answer right? Returns { ok, given } or null if there is nothing to check yet.
+  function check() {
+    const q = game.q;
+    if (q.type === "set") {
+      const v = mod(setT, 720);
+      return { ok: v === target12(q), given: `${pad(Math.floor(v / 60) || 12)}:${pad(v % 60)}`, givenT: v };
+    }
+    if (input.length < 4) return null;
+    const hh = +input.slice(0, 2), mm = +input.slice(2);
+    // 12-hour tasks accept both 03:25 and 15:25; 24-hour tasks need the exact hour.
+    const ok = mm === q.m && (q.type === "h24" ? hh === q.H : hh % 12 === q.h % 12);
+    return { ok, given: `${input.slice(0, 2)}:${input.slice(2)}` };
+  }
+
+  function markRight() {
+    if (game.q.type === "set") { dialSvg.classList.remove("wrong"); dialSvg.classList.add("right"); animate(dial, "pop"); }
+    else { renderAnswer("right"); animate($("answer"), "pop"); }
+  }
+  function markWrong() {
+    if (game.q.type === "set") { dialSvg.classList.remove("right"); dialSvg.classList.add("wrong"); animate(dial, "shake"); }
+    else { renderAnswer("wrong"); animate($("answer"), "shake"); }
+  }
+  function clearMark() {
+    if (game.q.type === "set") dialSvg.classList.remove("wrong", "right");
+    else { input = ""; renderAnswer(""); }
+  }
+
+  function submit() {
+    if (!game || game.locked) return;
+    const res = check();
+    if (!res) {
+      if (input.length) animate($("answer"), "shake");
+      return;
+    }
+    const q = game.q, ok = res.ok, f = q.f;
+    const ans = answerText(q);
+
+    if (game.mode !== "challenge") {
+      const k = factKey(f);
+      if (game.mustType) {
+        if (ok) { markRight(); setFeedback("Bra, nu sitter den lite bättre.", "good"); lockThen(800, nextQuestion); }
+        else { markWrong(); lockThen(500, clearMark); }
+        return;
+      }
+      if (ok) {
+        if (game.tries === 0) {
+          game.right++; game.streak++; record(f, true, answerTime());
+          if (!game.today.has(k)) game.today.set(k, true);
+        }
+        markRight();
+        setFeedback(praise(game.streak), "good");
+        renderStatus(); save();
+        lockThen(700, nextQuestion);
+      } else {
+        game.tries++;
+        if (game.tries === 1) {
+          game.wrong++; game.streak = 0; record(f, false); save();
+          game.today.set(k, false);
+          game.queue.push({ q, wait: 3 });
+          markWrong();
+          setFeedback("Inte riktigt. Försök en gång till.", "bad");
+          renderStatus();
+          lockThen(700, clearMark);
+        } else {
+          markWrong();
+          game.mustType = true;
+          if (q.type === "set") {
+            setHands(dialSvg, target12(q), ".ghost");
+            dialSvg.classList.add("show-ghost");
+            setFeedback(`<b>${ans}</b> Flytta visarna till de gula visarna.`, "info");
+          } else {
+            setFeedback(`<b>${ans}</b> ${cap(saysFull(q))}. Skriv in svaret.`, "info");
+          }
+          lockThen(800, clearMark);
+        }
+      }
+    } else {
+      game.answered++;
+      record(f, ok, ok ? answerTime() : null);
+      if (ok) { game.right++; markRight(); setFeedback("Rätt!", "good"); }
+      else {
+        game.mistakes.push({ q, given: res.given });
+        markWrong();
+        setFeedback(`Rätt svar: ${ans}`, "bad");
+        if (q.type === "set") {
+          setHands(dialSvg, target12(q), ".ghost");
+          dialSvg.classList.add("show-ghost");
+        }
+      }
+      renderStatus();
+      lockThen(ok ? 350 : 1300, nextQuestion);
+    }
+  }
+
+  function lockThen(ms, fn) {
+    game.locked = true;
+    const g = game;
+    setTimeout(() => { if (game === g && !g.ended) { g.locked = false; fn(); } }, ms);
+  }
+
+  const PRAISE = ["Rätt!", "Snyggt!", "Bra jobbat!", "Toppen!", "Klockrent!", "Perfekt!"];
+  function praise(streak) {
+    if (streak > 0 && streak % 10 === 0) return `${streak} rätt i rad!`;
+    if (streak === 5) return "Fem rätt i rad!";
+    return PRAISE[rand(PRAISE.length)];
+  }
+
+  function endChallenge() {
+    if (game.ended) return;
+    game.ended = true; game.locked = true;
+    clearInterval(timerId);
+    const used = Math.min(game.time, (performance.now() - game.start) / 1000);
+    const key = settingsKey();
+    const prev = store.records[key];
+    const isRecord = game.right > 0 && (!prev || game.right > prev.right || (game.right === prev.right && used < prev.used));
+    if (isRecord) store.records[key] = { right: game.right, used: Math.round(used) };
+    store.history = [{ date: Date.now(), levels: [...store.levels], types: [...store.types], count: game.total, time: game.time,
+      right: game.right, answered: game.answered, used: Math.round(used) }, ...store.history].slice(0, 30);
+    save();
+
+    const timeUp = game.answered < game.total;
+    const pct = game.right / game.total;
+    const msg = pct === 1 ? "Alla rätt!" : pct >= .8 ? "Riktigt bra jobbat!" : pct >= .5 ? "Bra kämpat!" : "Bra att du övar!";
+    renderHero(game.right, game.total, "var(--fast)", msg,
+      timeUp ? `Tiden tog slut efter ${game.answered} av ${game.total} uppgifter.` : `Klar på ${fmtTime(Math.round(used))} av ${fmtTime(game.time)}.`,
+      isRecord && prev ? `<div class="badge"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Nytt rekord</div>` : "");
+    $("mistakes").innerHTML = game.mistakes.map(x =>
+      `<div class="mistake">${clockMarkup(target12(x.q), { mini: true })}<span>${answerText(x.q)}</span><s>${x.given}</s></div>`).join("");
+    $("mistakesTitle").textContent = "Öva lite mer på";
+    $("mistakesCard").style.display = game.mistakes.length ? "" : "none";
+    $("again").onclick = startChallenge;
+    show("result");
+    if (pct >= .8) confetti();
+  }
+
+  function endPractice() {
+    const g = game;
+    game = null;
+    if (!g || g.right + g.wrong === 0) return goHome();
+    const total = g.right + g.wrong;
+    const hard = g.mode === "hardest";
+    renderHero(g.right, total, hard ? "var(--focus)" : "var(--calm)",
+      g.wrong === 0 ? "Alla rätt direkt!" : hard ? "Bra tränat!" : "Bra övat!",
+      `${g.right} av ${total} rätt på första försöket.`, "");
+    if (hard) {
+      // How each of the hard facts went today
+      $("mistakesTitle").textContent = "Så gick det med dina svåraste";
+      $("mistakes").innerHTML = g.focus.filter(f => g.today.has(factKey(f))).map(f => {
+        const ok = g.today.get(factKey(f));
+        return `<div class="mistake ${ok ? "ok" : "miss"}"><span>${factLabel(f)}</span><span class="tag2">${ok ? "Rätt" : "Öva mer"}</span></div>`;
+      }).join("");
+      $("mistakesCard").style.display = "";
+    } else $("mistakesCard").style.display = "none";
+    $("again").onclick = hard ? startHardest : startPractice;
+    show("result");
+    if (hard && total >= 10 && g.wrong === 0) confetti();
+  }
+
+  function renderHero(value, total, color, title, text, extra) {
+    const C = 2 * Math.PI * 70, frac = total ? value / total : 0;
+    $("resultHero").innerHTML = `
+      <div class="ring">
+        <svg viewBox="0 0 168 168"><circle class="track" cx="84" cy="84" r="70"/>
+          <circle class="fill" cx="84" cy="84" r="70" stroke="${color}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+        <div class="value"><b>${value}</b><span>av ${total} rätt</span></div>
+      </div>
+      <h2>${title}</h2><p>${text}</p>${extra}`;
+    const fill = $("resultHero").querySelector(".fill");
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.strokeDashoffset = C * (1 - frac); }));
+  }
+
+  function goHome() {
+    clearInterval(timerId);
+    if (game) game.ended = true;
+    game = null;
+    renderHome(); show("home");
+  }
+
+  function confetti() {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    const colors = ["#2c7a5b", "#dd5434", "#f2bd3a", "#3f5aa8", "#1b1a19"];
+    for (let i = 0; i < 40; i++) {
+      const s = document.createElement("i");
+      s.style.background = colors[rand(colors.length)];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+      s.style.animationDelay = Math.random() * .6 + "s";
+      c.appendChild(s);
+    }
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+
+  // ---------- Keypad ----------
+  const kp = $("keypad");
+  ["1","2","3","4","5","6","7","8","9","⌫","0","OK"].forEach(k => {
+    const b = document.createElement("button");
+    b.className = "key" + (k === "⌫" ? " erase" : k === "OK" ? " ok" : "");
+    if (k === "⌫") b.innerHTML = `<svg class="icon"><use href="#i-erase"/></svg>`;
+    else b.textContent = k;
+    b.setAttribute("aria-label", k === "⌫" ? "Sudda" : k === "OK" ? "Svara" : k);
+    // pointerdown feels snappier on iPad than click
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); press(k); });
+    kp.appendChild(b);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!$("play").classList.contains("active") || !game) return;
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === "Backspace") press("⌫");
+    else if (e.key === "Enter") { if (game.q && game.q.type === "set") submit(); else press("OK"); }
+  });
+
+  // ---------- Setting the hands ----------
+  // Drag the minute hand and the hour hand follows, like a real clock. Dragging the hour hand
+  // moves whole hours. The minute hand snaps to 5 minutes (1 minute for single-minute tasks).
+  function moveTo(t) {
+    setT = t;
+    setHands(dialSvg, setT);
+    if (game && !game.locked && game.q && game.q.type === "set" && !game.mustType) dialSvg.classList.remove("wrong");
+  }
+  function pointerAngle(e) {
+    const r = dial.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 200 - 100, y = (e.clientY - r.top) / r.height * 200 - 100;
+    return { a: mod(Math.atan2(x, -y) * 180 / Math.PI, 360), r: Math.hypot(x, y) };
+  }
+  const angDist = (a, b) => { const d = mod(a - b, 360); return Math.min(d, 360 - d); };
+  let drag = null;
+  dial.addEventListener("pointerdown", (e) => {
+    if (!game || game.locked || !game.q || game.q.type !== "set") return;
+    e.preventDefault();
+    const p = pointerAngle(e);
+    const ah = mod(setT / 2, 360), am = mod(setT * 6, 360);
+    // Near the centre: the hour hand, unless the minute hand is clearly closer. Further out: the minute hand.
+    // (When the hands overlap, as at 12:00, a touch near the centre takes the short hour hand.)
+    drag = p.r < 60 && angDist(p.a, ah) < angDist(p.a, am) + 25 ? "h" : "m";
+    dial.setPointerCapture && dial.setPointerCapture(e.pointerId);
+    dragTo(p);
+  });
+  dial.addEventListener("pointermove", (e) => { if (drag) { e.preventDefault(); dragTo(pointerAngle(e)); } });
+  const endDrag = () => { drag = null; };
+  dial.addEventListener("pointerup", endDrag);
+  dial.addEventListener("pointercancel", endDrag);
+  function dragTo(p) {
+    if (!game || !game.q || game.q.type !== "set" || game.locked) return;
+    const step = game.snap || 5, m = mod(setT, 60);
+    if (drag === "m") {
+      const mm = mod(Math.round(p.a / 6 / step) * step, 60);
+      let d = mm - m;
+      if (d > 30) d -= 60;
+      if (d <= -30) d += 60;
+      if (d) moveTo(setT + d);
+    } else {
+      const hh = Math.round(p.a / 30 - m / 60);
+      let t = mod(hh, 12) * 60 + m;
+      t += Math.round((setT - t) / 720) * 720;   // nearest turn, so the hands take the short way
+      if (t !== setT) moveTo(t);
+    }
+  }
+  document.querySelectorAll("[data-set]").forEach(b => {
+    b.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (!game || game.locked || !game.q || game.q.type !== "set") return;
+      const v = +b.dataset.set;
+      moveTo(setT + (Math.abs(v) === 1 ? v * (game.snap || 5) : v));
+    });
+  });
+  $("setOk").addEventListener("pointerdown", (e) => { e.preventDefault(); submit(); });
+
+  // ---------- Stats ----------
+  function cellClass(k) {
+    const s = store.facts[k];
+    if (!s || !s.last || !s.last.length) return "c0";
+    const recent = s.last.slice(-5);
+    const acc = recent.filter(Boolean).length / recent.length;
+    return acc >= .85 && recent.length >= 2 ? "c3" : acc >= .6 ? "c2" : "c1";
+  }
+  function renderStats() {
+    // One row per task type and minute position, like the 10x10 table in the multiplication app
+    const row = (title, sub, cells) => `<div><p class="ov-title">${title}${sub ? ` <span>${sub}</span>` : ""}</p>`
+      + `<div class="cells">${cells.map(([k, text]) => `<div class="${cellClass(k)}">${text}</div>`).join("")}</div></div>`;
+    const slots = Array.from({ length: 12 }, (_, i) => i * 5);
+    let html = "";
+    for (const type of ["read", "set"]) {
+      const name = TYPES.find(t => t.id === type).name;
+      html += row(name, "hela 5 minuter", slots.map(s => [factKey({ type, s, x: false }), pad(s)]));
+      html += row(name, "enstaka minuter efter", slots.map(s => [factKey({ type, s, x: true }), pad(s)]));
+    }
+    html += row("24-timmars", "timme", Array.from({ length: 12 }, (_, i) => [factKey({ type: "h24", H: 12 + i }), 12 + i]));
+    $("overview").innerHTML = html;
+
+    renderHardStats();
+    const h = $("historyWrap");
+    if (!store.history.length) { h.innerHTML = `<p class="empty-note">Inga utmaningar ännu.</p>`; return; }
+    const rows = store.history.slice(0, 10).map(x => {
+      const d = new Date(x.date);
+      return `<tr><td>${d.getDate()}/${d.getMonth() + 1}</td><td class="wrap">${levelNames(x.levels)}<span class="sub">${typeNames(x.types || [])}</span></td>`
+        + `<td><b>${x.right}</b> / ${x.count}</td><td>${fmtTime(x.used)}<span class="opt"> / ${fmtTime(x.time)}</span></td></tr>`;
+    }).join("");
+    h.innerHTML = `<table class="history"><tr><th>Datum</th><th>Övning</th><th>Rätt</th><th>Tid</th></tr>${rows}</table>`;
+  }
+
+  function renderHardStats() {
+    const an = analyse(), w = $("hardWrap");
+    if (!an.ready) {
+      w.innerHTML = `<p class="empty-note">Inte tillräckligt med svar än (${an.answers} av ${NEED_TIMES} tidtagna svar).</p>`;
+      return;
+    }
+    const rows = an.list.filter(x => x.score >= HARD).slice(0, 8).map(x => `<tr>
+        <td><b>${factLabel(x.f)}</b></td>
+        <td>${x.misses} av ${x.n}</td>
+        <td class="${x.ratio >= 1.5 ? "slow" : ""}">${x.med ? fmtSec(x.med) : "–"}</td></tr>`).join("");
+    const usual = TYPES.filter(t => an.bases[t.id].n > 0 && an.bases[t.id].base)
+      .map(t => `${t.short} ${fmtSec(an.bases[t.id].base)}`).join(", ");
+    w.innerHTML = (rows
+      ? `<table class="history hard-table"><tr><th>Uppgift</th><th>Fel senaste</th><th>Svarstid</th></tr>${rows}</table>`
+      : `<p class="empty-note">Inga tider sticker ut just nu. Snyggt!</p>`)
+      + `<p class="stats-note">Vanlig svarstid: ${usual}. Svar som tar mer än fyra gånger så lång tid som vanligt (minst 8 s) räknas inte, eftersom man då troligen gjorde något annat.</p>`;
+  }
+
+  // ---------- Wiring ----------
+  $("startPractice").onclick = startPractice;
+  $("startChallenge").onclick = startChallenge;
+  $("startHardest").onclick = startHardest;
+  $("quit").onclick = () => {
+    if (!game) return goHome();
+    if (game.mode !== "challenge") return endPractice();
+    if (confirm("Vill du avsluta utmaningen?")) goHome();
+  };
+  $("toHome").onclick = goHome;
+  $("openStats").onclick = () => { renderStats(); show("stats"); };
+  $("statsBack").onclick = goHome;
+  $("resetAll").onclick = () => {
+    if (!confirm("Vill du verkligen nollställa all statistik och alla rekord?")) return;
+    store.facts = {}; store.history = []; store.records = {};
+    save(); renderStats();
+  };
+
+  renderHome();
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
