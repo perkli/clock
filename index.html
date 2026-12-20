@@ -179,6 +179,13 @@
   .hint { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); min-height: 1.3em; }
 
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  /* Free practice: the choices and the two modes they apply to, in one box */
+  .free { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 24px;
+    display: flex; flex-direction: column; gap: 22px; }
+  .free-head h3 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.4px; }
+  .free-head p { margin: 4px 0 0; font-size: 16px; color: var(--ink-2); }
+  .free .level, .free .type { background: var(--paper); }
+  .free .chip[aria-pressed="true"] { background: var(--ink); }
   @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
   .mode { border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
   .mode.calm { background: var(--calm-tint); }
@@ -405,6 +412,13 @@
     .type b { font-size: 17px; }
     .modes { gap: 12px; }
     .mode { padding: 20px; gap: 12px; }
+    .free { padding: 16px; gap: 18px; border-radius: 16px; }
+    .free-head h3 { font-size: 21px; }
+    .free-head p { font-size: 15px; }
+    .free .levels { gap: 4px; }
+    .free .level { padding: 8px 0 6px; gap: 4px; }
+    .free .level .clock { width: 24px; height: 24px; }
+    .free .level b { font-size: clamp(11px, 3.6vw, 15px); }
     .mode-icon { width: 44px; height: 44px; }
     .mode-icon .icon { width: 22px; height: 22px; }
     .mode h3 { font-size: 21px; }
@@ -641,10 +655,43 @@
 
   <div class="hero">
     <h2>Vad vill du öva på idag?</h2>
-    <p>Välj nivåer och hur du vill svara, och sedan hur du vill öva.</p>
+    <p>Klättra nivå för nivå, eller välj själv vad du vill öva på.</p>
   </div>
 
-  <div>
+  <div class="modes">
+      <div class="mode climb" id="climbCard">
+        <div class="climb-head">
+          <div class="mode-icon"><svg class="icon"><use href="#i-stairs"/></svg></div>
+          <div>
+            <h3>Klättra</h3>
+            <p>Öva nivå för nivå. När varje tid på nivån sitter, tre rätt i rad, klättrar du upp. Varje sätt att svara har sin egen stege.</p>
+          </div>
+        </div>
+        <div class="climb-rows" id="climbRows"></div>
+      </div>
+
+      <div class="mode focus">
+        <div class="mode-icon"><svg class="icon"><use href="#i-target"/></svg></div>
+        <div class="focus-body">
+          <h3>Mina svåraste</h3>
+          <p id="hardText"></p>
+          <div class="hard-list" id="hardList"></div>
+          <div class="unlock" id="unlock">
+            <div class="unlock-bar"><div id="unlockFill"></div></div>
+            <span id="unlockText"></span>
+          </div>
+        </div>
+        <button class="btn focus" id="startHardest"></button>
+      </div>
+  </div>
+
+  <!-- The choices below only apply to the free modes in the same box -->
+  <div class="free">
+    <div class="free-head">
+      <h3>Fri övning</h3>
+      <p>Välj själv vad du vill öva på. Valen gäller lugn övning och tidsutmaning.</p>
+    </div>
+    <div>
     <div class="group-head">
       <p class="eyebrow">Nivåer</p>
       <div>
@@ -659,22 +706,8 @@
     <div class="types prompts" id="prompts"></div>
     <p class="note">Frågan visas aldrig på samma sätt som du svarar.</p>
     <p class="hint" id="pickHint"></p>
-  </div>
-
-  <div>
-    <p class="eyebrow">Övning</p>
+    </div>
     <div class="modes">
-      <div class="mode climb" id="climbCard">
-        <div class="climb-head">
-          <div class="mode-icon"><svg class="icon"><use href="#i-stairs"/></svg></div>
-          <div>
-            <h3>Klättra</h3>
-            <p>Öva nivå för nivå. När varje tid på nivån sitter, tre rätt i rad, klättrar du upp. Varje sätt att svara har sin egen stege.</p>
-          </div>
-        </div>
-        <div class="climb-rows" id="climbRows"></div>
-      </div>
-
       <div class="mode calm">
         <div class="mode-icon"><svg class="icon"><use href="#i-leaf"/></svg></div>
         <h3>Lugn övning</h3>
@@ -705,20 +738,6 @@
           <div class="record" id="recordLine"></div>
         </div>
         <button class="btn fast" id="startChallenge">Starta</button>
-      </div>
-
-      <div class="mode focus">
-        <div class="mode-icon"><svg class="icon"><use href="#i-target"/></svg></div>
-        <div class="focus-body">
-          <h3>Mina svåraste</h3>
-          <p id="hardText"></p>
-          <div class="hard-list" id="hardList"></div>
-          <div class="unlock" id="unlock">
-            <div class="unlock-bar"><div id="unlockFill"></div></div>
-            <span id="unlockText"></span>
-          </div>
-        </div>
-        <button class="btn focus" id="startHardest"></button>
       </div>
     </div>
   </div>
@@ -849,7 +868,7 @@
   // Picks how to show a question. Digital answers are asked from an analog clock a bit more often.
   function choosePrompt(type, ids) {
     let list = promptsFor(type, ids);
-    if (!list.length) list = promptsFor(type, PROMPT_IDS);   // Klättra never gets stuck
+    if (!list.length) list = promptsFor(type, PROMPT_IDS);
     if (list.length === 1) return list[0].q;
     return type === "read" ? (Math.random() < 0.6 ? "clock" : "words") : list[rand(list.length)].q;
   }
@@ -1327,7 +1346,7 @@
       do H = c.level >= FIRST_24H ? rand(24) : 1 + rand(12); while (avoidH != null && H % 12 === avoidH % 12);
     }
     const h = H % 12 || 12;
-    let prompt = choosePrompt(t, store.prompts);
+    let prompt = choosePrompt(t, PROMPT_IDS);   // every form other than the answer's own
     // An hour item needs a digital time to convert when answering with the analog clock or words
     if (k[0] === "h" && t !== "read") prompt = "digital";
     return { f: { type: t, s: Math.floor(m / 5) * 5, x: m % 5 !== 0 }, type: t, h, m, H, prompt, item: k };
@@ -1595,7 +1614,8 @@
     }
     const f = game.dealer.draw();
     game.dealer.seen(f);
-    return makeTask(f, game.levels, game.q && game.q.h, store.prompts);
+    // "Mina svåraste" does not use the home choices: every form other than the answer's own
+    return makeTask(f, game.levels, game.q && game.q.h, game.mode === "hardest" ? PROMPT_IDS : store.prompts);
   }
 
   function nextQuestion() {
