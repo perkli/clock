@@ -159,7 +159,8 @@
   .level { padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
   .level .clock { width: 40px; height: 40px; }
   .level b { font-size: 18px; font-weight: 700; white-space: nowrap; }
-  .types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .types-head { margin: 22px 0 0; }
+  .types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
   .type { padding: 14px 16px; text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .type b { font-size: 18px; font-weight: 700; color: inherit; white-space: nowrap; }
   .type span { font-size: 14px; color: var(--ink-3); }
@@ -548,7 +549,7 @@
 
   <div class="hero">
     <h2>Vad vill du öva på idag?</h2>
-    <p>Välj nivåer och uppgifter, och sedan hur du vill öva.</p>
+    <p>Välj nivåer och hur du vill svara, och sedan hur du vill öva.</p>
   </div>
 
   <div>
@@ -560,6 +561,7 @@
       </div>
     </div>
     <div class="levels" id="levels"></div>
+    <p class="eyebrow types-head">Svara med</p>
     <div class="types" id="types"></div>
     <p class="hint" id="pickHint"></p>
   </div>
@@ -713,12 +715,15 @@
     { id: "fem",   name: "5 min", ex: 200 },
     { id: "min",   name: "1 min", ex: 187 }
   ];
+  // Task types are named after how the child answers. Internal ids stay "read"/"set" so saved data keeps working.
   const TYPES = [
-    { id: "read", name: "Läs klockan",   short: "Läs",   desc: "Skriv tiden med siffror" },
-    { id: "set",  name: "Ställ klockan", short: "Ställ", desc: "Dra i visarna" },
-    { id: "h24",  name: "24-timmars",    short: "24 h",  desc: "Eftermiddag och kväll" }
+    { id: "read", name: "Digital klocka", short: "Digital", desc: "Skriv tiden med siffror" },
+    { id: "set",  name: "Analog klocka",  short: "Analog",  desc: "Ställ visarna" }
   ];
   const LEVEL_IDS = LEVELS.map(l => l.id), TYPE_IDS = TYPES.map(t => t.id);
+  // Statistics also keep one entry per hour of the day ("h24"), for converting to 24-hour time
+  const STAT_TYPES = ["read", "set", "h24"];
+  const STAT_NAME = { read: "Digital", set: "Analog", h24: "Timme" };
   const levelOf = (m) => m === 0 ? "hel" : m === 30 ? "halv" : m === 15 || m === 45 ? "kvart" : m % 5 === 0 ? "fem" : "min";
 
   // ---------- Storage ----------
@@ -729,7 +734,7 @@
   //  - Before an upgrade, the previous data is copied to BACKUP_KEY.
   const KEY = "klockan.v1";
   const BACKUP_KEY = "klockan.backup";
-  const SCHEMA = 1;   // 1: original
+  const SCHEMA = 2;   // 1: original. 2: the "24-timmars" type merged into "read" (always a part of day, exact answer)
   const defaults = () => ({
     schema: SCHEMA,
     levels: ["hel", "halv", "kvart"],
@@ -771,7 +776,11 @@
     }
     out.history = Array.isArray(raw.history) ? raw.history.filter(h => h && typeof h === "object" && Array.isArray(h.levels)) : [];
     out.records = raw.records && typeof raw.records === "object" ? raw.records : {};
-    // Schema steps go here, e.g. if ((raw.schema || 1) < 2) { ... }
+    // Schema steps go here, e.g. if ((raw.schema || 1) < 3) { ... }
+    // 1 -> 2: the "h24" task type is now part of "read". Whoever practised 24-hour time keeps practising it.
+    if ((isNum(raw.schema) ? raw.schema : 1) < 2 && Array.isArray(raw.types) && raw.types.includes("h24") && !out.types.includes("read")) {
+      out.types = ["read", ...out.types];
+    }
     out.schema = Math.max(SCHEMA, isNum(raw.schema) ? raw.schema : 1);
     return out;
   }
@@ -834,8 +843,9 @@
     return `${mins(60 - m)} i ${N}`;
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  // Part of day for 24-hour tasks (always 12:00-23:59)
-  const dayPart = (H) => H === 12 ? "mitt på dagen" : H < 18 ? "på eftermiddagen" : "på kvällen";
+  // Part of day, so that only one time of day is right (H = 0..23)
+  const dayPart = (H) => H < 6 ? "på natten" : H < 10 ? "på morgonen" : H < 12 ? "på förmiddagen"
+    : H === 12 ? "mitt på dagen" : H < 18 ? "på eftermiddagen" : "på kvällen";
   const SLOT_NAME = { 0: "hel", 5: "fem över", 10: "tio över", 15: "kvart över", 20: "tjugo över", 25: "fem i halv",
                       30: "halv", 35: "fem över halv", 40: "tjugo i", 45: "kvart i", 50: "tio i", 55: "fem i" };
 
@@ -920,7 +930,7 @@
     $("startPractice").disabled = !ok;
     $("startChallenge").disabled = !ok;
     $("pickHint").textContent = !store.levels.length ? "Välj minst en nivå för att börja."
-      : !store.types.length ? "Välj minst en sorts uppgift för att börja."
+      : !store.types.length ? "Välj hur du vill svara: med en digital eller en analog klocka."
       : `Du övar på ${listWords(LEVELS.filter(l => store.levels.includes(l.id)).map(l => l.name.toLowerCase()))}.`;
     renderHardCard();
     const rec = store.records[settingsKey()];
@@ -948,8 +958,9 @@
   // ---------- Facts ----------
   // A "fact" is what statistics are kept for. The hour is rarely the hard part, the minute position is:
   //  - read/set: the minute slot, "read:45" (kvart i), or "read:x20" for single minutes 21-24.
-  //  - h24: the 24-hour hour, "h24:15" (15:xx = three in the afternoon).
-  // Each question is a concrete time made from a fact, with a random hour.
+  //  - h24: the hour of the day, "h24:15" (15:xx = three in the afternoon). Recorded for digital answers,
+  //    so the app notices if converting a particular hour to 24-hour time is hard.
+  // Each question is a concrete time made from a fact, with a random hour of the day.
   const factKey = (f) => f.type === "h24" ? `h24:${pad(f.H)}` : `${f.type}:${f.x ? "x" : ""}${pad(f.s)}`;
   function parseKey(k) {
     const [type, rest] = k.split(":");
@@ -957,8 +968,8 @@
     return { type, x: rest[0] === "x", s: +rest.replace("x", "") };
   }
   function factLabel(f) {
-    const t = TYPES.find(x => x.id === f.type).short;
-    if (f.type === "h24") return `${t} · ${f.H}:xx`;
+    const t = STAT_NAME[f.type];
+    if (f.type === "h24") return `${t} ${pad(f.H)}`;
     if (f.x) return `${t} · :${pad(f.s + 1)}–:${pad(f.s + 4)}`;
     return `${t} · ${SLOT_NAME[f.s]}`;
   }
@@ -970,33 +981,45 @@
       for (let s = 0; s < 60; s += 5) if (levels.includes(levelOf(s))) list.push({ type, s, x: false });
       if (levels.includes("min")) for (let s = 0; s < 60; s += 5) list.push({ type, s, x: true });
     }
-    if (types.includes("h24") && levels.length) for (let H = 12; H < 24; H++) list.push({ type: "h24", H });
     return list;
   }
   // Turns a fact into a concrete question
+  // Every question has a part of day ("på eftermiddagen"), so exactly one time is right.
+  // An "h24" fact (only dealt in "Mina svåraste") is a digital question at that hour.
   function makeTask(f, levels, avoidH) {
-    let h, m, H;
+    let H, m;
+    const type = f.type === "set" ? "set" : "read";
     if (f.type === "h24") {
-      H = f.H; h = H % 12 || 12;
+      H = f.H;
       const ms = minutesFor(levels.length ? levels : LEVEL_IDS);
       m = ms[rand(ms.length)];
     } else {
-      do h = 1 + rand(12); while (h === avoidH);
+      do H = rand(24); while (H % 12 === (avoidH || 0) % 12 && avoidH != null);
       m = f.x ? f.s + 1 + rand(4) : f.s;
     }
+    const h = H % 12 || 12;
     const r = Math.random();
-    const prompt = f.type === "read" ? (r < 0.7 ? "clock" : "words")
-                 : f.type === "set" ? (r < 0.6 ? "words" : "digital")
-                 : (r < 0.5 ? "clock" : "words");
-    return { f, type: f.type, h, m, H, prompt };
+    // Digital answer: the question is an analog clock or words. Analog answer: words or a digital time.
+    const prompt = type === "read" ? (r < 0.6 ? "clock" : "words") : (r < 0.5 ? "words" : "digital");
+    return { f, type, h, m, H, prompt };
   }
   const target12 = (q) => (q.h % 12) * 60 + q.m;          // 0..719
-  const answerText = (q) => q.type === "h24" ? `${pad(q.H)}:${pad(q.m)}` : `${pad(q.h)}:${pad(q.m)}`;
-  const saysFull = (q) => q.type === "h24" ? `${says(q.h, q.m)} ${dayPart(q.H)}` : says(q.h, q.m);
+  const answerText = (q) => `${pad(q.H)}:${pad(q.m)}`;
+  const saysFull = (q) => `${says(q.h, q.m)} ${dayPart(q.H)}`;
+  // The facts an answer is recorded on: the minute position, and for digital answers also the hour
+  const minuteFact = (q) => ({ type: q.type, s: Math.floor(q.m / 5) * 5, x: q.m % 5 !== 0 });
+  const hourFact = (q) => ({ type: "h24", H: q.H });
 
   function recentMisses(f) {
     const s = store.facts[factKey(f)];
     return s && s.last ? s.last.slice(-5).filter(x => !x).length : 0;
+  }
+  // Records one answer. Digital answers are split: the minute position counts as right if the clock was
+  // read right, and only then is the hour scored on whether it was converted to 24-hour time.
+  function recordAnswer(q, res, ms = null) {
+    if (q.type === "set") return record(minuteFact(q), res.ok, res.ok ? ms : null);
+    record(minuteFact(q), res.read, res.ok ? ms : null);
+    if (res.read) record(hourFact(q), res.ok, res.ok ? ms : null);
   }
   function record(f, ok, ms = null) {
     const k = factKey(f);
@@ -1038,10 +1061,12 @@
   const NEED_FACTS = 8, NEED_TIMES = 10, TYPE_POOL = 6;
   function analyse() {
     const entries = Object.entries(store.facts).filter(([, s]) => s.last && s.last.length);
-    const pool = entries.flatMap(([, s]) => (s.t || []).slice(-5));
+    // Unlocking counts minute facts only, since a digital answer is also recorded on its hour
+    const main = entries.filter(([k]) => !k.startsWith("h24:"));
+    const pool = main.flatMap(([, s]) => (s.t || []).slice(-5));
     const overall = pool.length >= 10 ? median(pool) : null;
     const bases = {};
-    for (const t of TYPE_IDS) {
+    for (const t of STAT_TYPES) {
       const p = entries.filter(([k]) => k.startsWith(t + ":")).flatMap(([, s]) => (s.t || []).slice(-5));
       const base = p.length >= TYPE_POOL ? median(p) : overall;
       bases[t] = { base, cap: base ? Math.max(8000, base * 4) : 20000, n: p.length };
@@ -1060,8 +1085,8 @@
       return { k, f, misses, n: recent.length, med, ratio, ignored: all.length - times.length,
                score: errScore + slowScore };
     }).sort((x, y) => y.score - x.score);
-    return { bases, list, ready: entries.length >= NEED_FACTS && pool.length >= NEED_TIMES,
-             answers: pool.length, seen: entries.length };
+    return { bases, list, ready: main.length >= NEED_FACTS && pool.length >= NEED_TIMES,
+             answers: pool.length, seen: main.length };
   }
   // Facts that clearly stand out as hard
   const HARD = 0.25;
@@ -1161,7 +1186,7 @@
     if (!canPlay()) return;
     const dealer = makeDealer(allFacts());
     const list = [];
-    let lastH = 0;
+    let lastH = null;
     for (let i = 0; i < store.count; i++) {
       const f = dealer.draw();
       dealer.seen(f);
@@ -1238,18 +1263,16 @@
     const kind = q.type === "set" ? "set" : "type";
     $("play").dataset.kind = kind;
     $("ask").textContent = q.type === "set" ? "Ställ klockan på"
-      : q.type === "h24" ? (q.prompt === "clock" ? "Vad är klockan? Svara med 24 timmar" : "Skriv tiden med 24 timmar")
-      : (q.prompt === "clock" ? "Vad är klockan?" : "Skriv tiden med siffror");
+      : q.prompt === "clock" ? "Vad är klockan? Skriv med siffror" : "Skriv tiden med siffror";
     let html;
     if (q.prompt === "clock") {
-      html = clockMarkup(target12(q));
-      if (q.type === "h24") html += `<span class="tag"><svg class="icon"><use href="#i-${q.H < 18 ? "sun" : "moon"}"/></svg>${cap(dayPart(q.H))}</span>`;
+      const day = q.H >= 6 && q.H < 18;
+      html = clockMarkup(target12(q))
+        + `<span class="tag"><svg class="icon"><use href="#i-${day ? "sun" : "moon"}"/></svg>${cap(dayPart(q.H))}</span>`;
     } else if (q.prompt === "digital") {
       html = `<div class="digital">${answerText(q)}</div>`;
-    } else if (q.type === "h24") {
-      html = `<div class="words">${cap(says(q.h, q.m))}<span class="part">${dayPart(q.H)}</span></div>`;
     } else {
-      html = `<div class="words">${cap(says(q.h, q.m))}</div>`;
+      html = `<div class="words">${cap(says(q.h, q.m))}<span class="part">${dayPart(q.H)}</span></div>`;
     }
     $("prompt").innerHTML = html;
     if (kind === "set") {
@@ -1332,13 +1355,16 @@
     const q = game.q;
     if (q.type === "set") {
       const v = mod(setT, 720);
-      return { ok: v === target12(q), given: `${pad(Math.floor(v / 60) || 12)}:${pad(v % 60)}`, givenT: v };
+      // Shown in the same half of the day as the question, so it compares with the right answer
+      const gH = Math.floor(v / 60) + (q.H >= 12 ? 12 : 0);
+      return { ok: v === target12(q), given: `${pad(gH)}:${pad(v % 60)}`, givenT: v };
     }
     if (input.length < 4) return null;
     const hh = +input.slice(0, 2), mm = +input.slice(2);
-    // 12-hour tasks accept both 03:25 and 15:25; 24-hour tasks need the exact hour.
-    const ok = mm === q.m && (q.type === "h24" ? hh === q.H : hh % 12 === q.h % 12);
-    return { ok, given: `${input.slice(0, 2)}:${input.slice(2)}` };
+    // The part of day makes only one time right. "read" = the clock itself was read right
+    // (15:45 for 16:45 is a misreading, 04:45 for 16:45 is a 24-hour mistake).
+    const read = mm === q.m && hh % 12 === q.h % 12;
+    return { ok: read && hh === q.H, read, given: `${input.slice(0, 2)}:${input.slice(2)}` };
   }
 
   function markRight() {
@@ -1373,7 +1399,7 @@
       }
       if (ok) {
         if (game.tries === 0) {
-          game.right++; game.streak++; record(f, true, answerTime());
+          game.right++; game.streak++; recordAnswer(q, res, answerTime());
           if (!game.today.has(k)) game.today.set(k, true);
         }
         markRight();
@@ -1383,11 +1409,12 @@
       } else {
         game.tries++;
         if (game.tries === 1) {
-          game.wrong++; game.streak = 0; record(f, false); save();
+          game.wrong++; game.streak = 0; recordAnswer(q, res); save();
           game.today.set(k, false);
           game.queue.push({ q, wait: 3 });
           markWrong();
-          setFeedback("Inte riktigt. Försök en gång till.", "bad");
+          // Read right but not turned into 24-hour time: say so, it is a different mistake
+          setFeedback(res.read && q.type === "read" ? `Nästan! Tänk på att det är ${dayPart(q.H)}.` : "Inte riktigt. Försök en gång till.", "bad");
           renderStatus();
           lockThen(700, clearMark);
         } else {
@@ -1405,7 +1432,7 @@
       }
     } else {
       game.answered++;
-      record(f, ok, ok ? answerTime() : null);
+      recordAnswer(q, res, ok ? answerTime() : null);
       if (ok) { game.right++; markRight(); setFeedback("Rätt!", "good"); }
       else {
         game.mistakes.push({ q, given: res.given });
@@ -1615,7 +1642,10 @@
       html += row(name, "hela 5 minuter", slots.map(s => [factKey({ type, s, x: false }), pad(s)]));
       html += row(name, "enstaka minuter efter", slots.map(s => [factKey({ type, s, x: true }), pad(s)]));
     }
-    html += row("24-timmars", "timme", Array.from({ length: 12 }, (_, i) => [factKey({ type: "h24", H: 12 + i }), 12 + i]));
+    // Hours of the day: did the child turn the clock into the right 24-hour time?
+    const hours = (from) => Array.from({ length: 12 }, (_, i) => [factKey({ type: "h24", H: from + i }), pad(from + i)]);
+    html += row("Dygnets timmar", "00–11", hours(0));
+    html += row("Dygnets timmar", "12–23", hours(12));
     $("overview").innerHTML = html;
 
     renderHardStats();
@@ -1640,7 +1670,7 @@
         <td>${x.misses} av ${x.n}</td>
         <td class="${x.ratio >= 1.5 ? "slow" : ""}">${x.med ? fmtSec(x.med) : "–"}</td></tr>`).join("");
     const usual = TYPES.filter(t => an.bases[t.id].n > 0 && an.bases[t.id].base)
-      .map(t => `${t.short} ${fmtSec(an.bases[t.id].base)}`).join(", ");
+      .map(t => `${t.name.toLowerCase()} ${fmtSec(an.bases[t.id].base)}`).join(", ");
     w.innerHTML = (rows
       ? `<table class="history hard-table"><tr><th>Uppgift</th><th>Fel senaste</th><th>Svarstid</th></tr>${rows}</table>`
       : `<p class="empty-note">Inga tider sticker ut just nu. Snyggt!</p>`)

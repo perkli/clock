@@ -11,10 +11,11 @@ På startsidan väljer man en eller flera **nivåer**:
 - **5 min:** 3:05, 3:10, 3:20 och så vidare
 - **1 min:** enstaka minuter, till exempel 3:07 och 3:52
 
-Man väljer också en eller flera sorters **uppgifter**:
-- **Läs klockan:** en analog klocka visas, ibland i stället ett uttryck som "fem i halv fyra". Man skriver tiden med siffror (`hh:mm`) på knappsatsen. Både `03:25` och `15:25` räknas som rätt.
-- **Ställ klockan:** ett uttryck eller en digital tid visas, och man ställer visarna. När man drar i minutvisaren följer timvisaren med, som på en riktig klocka, och om man drar i timvisaren flyttas den hela timmar. Minutvisaren snäpper till 5 minuter, eller till 1 minut på nivån 1 min. Det finns också +/−-knappar för timme och minut.
-- **24-timmars:** en klocka med en dagsdel ("På eftermiddagen", "På kvällen") eller ett uttryck som "kvart över tre på eftermiddagen" visas. Man skriver tiden med 24 timmar, i det här fallet `15:15`. Tiderna ligger mellan 12:00 och 23:59.
+Man väljer också hur man vill **svara**, med en eller båda klockorna:
+- **Digital klocka:** en analog klocka eller ett uttryck som "fem i halv fyra" visas, och man skriver tiden med siffror (`hh:mm`) på knappsatsen.
+- **Analog klocka:** ett uttryck eller en digital tid visas, och man ställer visarna. När man drar i minutvisaren följer timvisaren med, som på en riktig klocka, och om man drar i timvisaren flyttas den hela timmar. Minutvisaren snäpper till 5 minuter, eller till 1 minut på nivån 1 min. Det finns också +/−-knappar för timme och minut.
+
+**Varje fråga har en dagsdel**, så att bara ett klockslag är rätt: på natten (00–05), på morgonen (06–09), på förmiddagen (10–11), mitt på dagen (12), på eftermiddagen (13–17) eller på kvällen (18–23). "Kvart i fem på eftermiddagen" ska alltså skrivas `16:45`, och `04:45` räknas som fel. Digitala tider visas alltid med 24 timmar. Svarar man `04:45` har man läst klockan rätt men inte räknat om till 24 timmar, och då säger appen "Nästan! Tänk på att det är på eftermiddagen."
 
 Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv, halv, fem över halv, tjugo i, kvart i, tio i och fem i. Enstaka minuter uttrycks som "sju minuter över tre", "sju minuter i halv fyra", "åtta minuter över halv fyra" och "sexton minuter i fyra".
 
@@ -24,10 +25,14 @@ Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv
 - **Mina svåraste:** ett pass med 20 uppgifter på det man har svårast för, oavsett vilka nivåer som är valda. Läget låses upp när appen har sett minst 8 olika uppgifter och 10 tidtagna svar. Innan dess visas läget som låst, med en förloppsindikator och hur många svar som är kvar.
 
 ### Vad som räknas som en "uppgift"
-Timmen är sällan det svåra, det är minutläget. Statistiken sparas därför per sort och minutläge, till exempel "Läs · kvart i" eller "Ställ · fem i halv". Enstaka minuter samlas per femminutersintervall, till exempel "Läs · :21–:24". För 24-timmars sparas statistiken per timme, till exempel "24 h · 15:xx". Varje fråga är en konkret tid som skapas från en sådan uppgift med en slumpad timme.
+Statistik sparas på två sätt:
+- **Per minutläge och klocka**, till exempel "Digital · kvart i" eller "Analog · fem i halv". Enstaka minuter samlas per femminutersintervall, till exempel "Digital · :21–:24". Kortleken består av de här uppgifterna, och varje fråga är en konkret tid med en slumpad timme på dygnet.
+- **Per timme på dygnet** ("Timme 16"), för digitala svar. Här mäts om man räknar om rätt till 24 timmar.
+
+Ett digitalt svar delas upp. Har man läst klockan rätt (rätt minuter, och rätt timme på en 12-timmarsklocka) räknas minutläget som rätt, och då räknas timmen som rätt eller fel beroende på om 24-timmarstiden stämmer. Har man läst klockan fel räknas minutläget som fel, och timmen räknas inte alls. Ett avläsningsfel som `15:45` för kvart i fem syns alltså på "kvart i", medan `04:45` för 16:45 syns på "Timme 16".
 
 ### Hur "svårast" räknas ut
-Appen mäter svarstiden för varje uppgift som besvaras rätt på första försöket, i alla lägen. När man skriver `hh:mm` dras 0,35 s av för varje siffra efter den första, eftersom själva skrivandet tar tid. Att ställa visarna tar längre tid än att skriva, så svarstiden jämförs bara med andra svar av samma sort.
+Appen mäter svarstiden för varje uppgift som besvaras rätt på första försöket, i alla lägen. När man skriver `hh:mm` dras 0,35 s av för varje siffra efter den första, eftersom själva skrivandet tar tid. Att ställa visarna tar längre tid än att skriva, så svarstiden jämförs bara med andra svar av samma sort (digital klocka, analog klocka eller timme).
 
 Varje uppgift får en poäng som bygger på två saker:
 - **Fel:** andelen fel bland de 6 senaste svaren, utjämnad så att ett enda fel inte väger som 100 %.
@@ -38,16 +43,17 @@ Uteliggare filtreras bort på tre sätt:
 - Svar som tar mer än 4 gånger den vanliga tiden (minst 8 s) ignoreras, eftersom man då troligen gjorde något annat.
 - Medianer används i stället för medelvärden, så att enstaka långsamma svar inte slår igenom.
 
-Passet består av upp till 10 tydligt svåra uppgifter. Finns det färre än 5 fylls det på med de näst svåraste. De allra svåraste får extra kort i leken. Under "Resultat" finns en tabell över de svåraste uppgifterna med antal fel och svarstid.
+Passet består av upp till 10 tydligt svåra uppgifter. En svår timme ger digitala frågor på just den timmen. Finns det färre än 5 fylls det på med de näst svåraste. De allra svåraste får extra kort i leken. Under "Resultat" finns en tabell över de svåraste uppgifterna med antal fel och svarstid.
 
 ### Hur uppgifterna slumpas
-Uppgifterna delas ut som en blandad kortlek: varje uppgift kommer en gång per varv innan någon upprepas. Samma uppgift kommer aldrig inom de senaste fyra frågorna (i små kortlekar inom de senaste två). Om det går undviks två frågor i rad med samma minutläge, och samma timme kommer inte två gånger i rad.
+Uppgifterna delas ut som en blandad kortlek: varje uppgift kommer en gång per varv innan någon upprepas. Samma uppgift kommer aldrig inom de senaste fyra frågorna (i små kortlekar inom de senaste två). Om det går undviks två frågor i rad med samma minutläge, och samma timme (på urtavlan) kommer inte två gånger i rad.
 
-Under "Resultat" finns en färgkodad översikt per sort och minutläge, motsvarande 10×10-tabellen i gångerappen. Där finns också tabellen "Svårast just nu" och en lista med de senaste tidsutmaningarna.
+Under "Resultat" finns en färgkodad översikt per klocka och minutläge, plus dygnets 24 timmar. Den motsvarar 10×10-tabellen i gångerappen. Där finns också tabellen "Svårast just nu" och en lista med de senaste tidsutmaningarna.
 
 ## Sparad data och uppdateringar
 Resultat och statistik sparas i webbläsarens `localStorage` under nyckeln `klockan.v1` och ska överleva alla uppdateringar:
-- **Nyckeln byts aldrig.** Ändras dataformatet höjs `SCHEMA` i `index.html`, och ett migreringssteg läggs till i `migrate()`. Gamla data konverteras, de kastas aldrig.
+- **Nyckeln byts aldrig.** Dataformatet är nu version 2. I version 1 fanns en separat uppgiftstyp, "24-timmars". Den ingår nu i "Digital klocka", och den som hade valt den får "Digital klocka" vald i stället. Statistik och rekord finns kvar.
+   Ändras dataformatet höjs `SCHEMA` i `index.html`, och ett migreringssteg läggs till i `migrate()`. Gamla data konverteras, de kastas aldrig.
 - **Varje fält kontrolleras för sig.** Ett trasigt fält återställs utan att resten påverkas. Data som inte går att läsa alls sparas undan i `klockan.backup.unreadable` i stället för att skrivas över.
 - **Okända fält behålls.** En äldre cachad version av appen raderar alltså inte data som en nyare version har sparat.
 - **Säkerhetskopia:** före en uppgradering av dataformatet sparas en kopia av tidigare data i `klockan.backup`.
