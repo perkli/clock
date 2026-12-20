@@ -165,7 +165,6 @@
   .level b { font-size: 18px; font-weight: 700; white-space: nowrap; }
   .types-head { margin: 22px 0 0; }
   .types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-  .types.prompts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .type { padding: 14px 16px; text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .type b { font-size: 18px; font-weight: 700; color: inherit; white-space: nowrap; }
   .type span { font-size: 14px; color: var(--ink-3); }
@@ -176,6 +175,7 @@
     .type { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 16px; }
     .type span { text-align: right; }
   }
+  .note { margin: 8px 0 0; font-size: 14px; color: var(--ink-3); }
   .hint { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); min-height: 1.3em; }
 
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -657,6 +657,7 @@
     <div class="types" id="types"></div>
     <p class="eyebrow types-head">Frågan visas som</p>
     <div class="types prompts" id="prompts"></div>
+    <p class="note">Frågan visas aldrig på samma sätt som du svarar.</p>
     <p class="hint" id="pickHint"></p>
   </div>
 
@@ -835,12 +836,23 @@
   const LEVEL_IDS = LEVELS.map(l => l.id), TYPE_IDS = TYPES.map(t => t.id);
   // Statistics also keep one entry per hour of the day ("h24"), for converting to 24-hour time
   const STAT_TYPES = ["read", "set", "say", "h24"];
-  // How the question is shown: a clock (analog for a digital answer, digital for an analog answer) or words
+  // How the question is shown, with the same three forms as the answers. A question is never shown in
+  // the form the child answers in (no "16:45" to answer with a digital clock). `q` is the internal prompt name.
   const PROMPTS = [
-    { id: "clock", name: "Klocka",  desc: "Analog eller digital tid" },
-    { id: "words", name: "I ord",   desc: "Till exempel kvart i fem" }
+    { id: "analog",  name: "Analog klocka",  desc: "Med visare",              q: "clock" },
+    { id: "digital", name: "Digital klocka", desc: "Till exempel 16:45",      q: "digital" },
+    { id: "words",   name: "Uttryck",        desc: "Till exempel kvart i fem", q: "words" }
   ];
   const PROMPT_IDS = PROMPTS.map(x => x.id);
+  const OWN_FORM = { read: "digital", set: "analog", say: "words" };
+  const promptsFor = (type, ids) => PROMPTS.filter(x => ids.includes(x.id) && x.id !== OWN_FORM[type]);
+  // Picks how to show a question. Digital answers are asked from an analog clock a bit more often.
+  function choosePrompt(type, ids) {
+    let list = promptsFor(type, ids);
+    if (!list.length) list = promptsFor(type, PROMPT_IDS);   // Klättra never gets stuck
+    if (list.length === 1) return list[0].q;
+    return type === "read" ? (Math.random() < 0.6 ? "clock" : "words") : list[rand(list.length)].q;
+  }
   const STAT_NAME = { read: "Digital", set: "Analog", say: "Uttryck", h24: "Timme" };
   const levelOf = (m) => m === 0 ? "hel" : m === 30 ? "halv" : m === 15 || m === 45 ? "kvart" : m % 5 === 0 ? "fem" : "min";
 
@@ -880,7 +892,7 @@
     schema: SCHEMA,
     levels: ["hel", "halv", "kvart"],
     types: ["read", "set"],
-    prompts: ["clock", "words"],
+    prompts: ["analog", "digital", "words"],
     count: 20,
     time: 180,
     facts: {},     // fact key (see factKey) -> { r, w, last: [true,false,...], t: [answer ms, ...] }
@@ -908,7 +920,9 @@
     const out = Object.assign({}, raw);        // keep unknown fields
     out.levels = idList(raw.levels, LEVEL_IDS) || d.levels;
     out.types = idList(raw.types, TYPE_IDS) || d.types;
-    out.prompts = idList(raw.prompts, PROMPT_IDS) || d.prompts;
+    // "clock" (before the three forms) meant both an analog clock and a digital time
+    const pr = Array.isArray(raw.prompts) && raw.prompts.includes("clock") ? [...raw.prompts, "analog", "digital"] : raw.prompts;
+    out.prompts = idList(pr, PROMPT_IDS) || d.prompts;
     out.count = isNum(raw.count) && raw.count > 0 ? raw.count : d.count;
     out.time = isNum(raw.time) && raw.time > 0 ? raw.time : d.time;
     out.facts = {};
@@ -1100,8 +1114,9 @@
 
   const settingsKey = () => `${store.levels.join(",")}|${store.types.join(",")}|${store.prompts.join(",")}|${store.count}|${store.time}`;
   // "Uttryck" is always asked from a clock, so the question format only matters for the other two
-  const needPrompts = () => store.types.some(t => t !== "say");
-  const canPlay = () => store.levels.length > 0 && store.types.length > 0 && (store.prompts.length > 0 || !needPrompts());
+  // Every chosen answer type needs at least one question form other than its own
+  const blockedType = () => TYPES.find(t => store.types.includes(t.id) && !promptsFor(t.id, store.prompts).length);
+  const canPlay = () => store.levels.length > 0 && store.types.length > 0 && !blockedType();
 
   function renderHome() {
     renderPickers();
@@ -1112,7 +1127,7 @@
     $("startChallenge").disabled = !ok;
     $("pickHint").textContent = !store.levels.length ? "Välj minst en nivå för att börja."
       : !store.types.length ? "Välj hur du vill svara: med en digital klocka, en analog klocka eller ett uttryck."
-      : !store.prompts.length && needPrompts() ? "Välj hur frågan ska visas: som klocka, i ord eller båda."
+      : blockedType() ? `För att svara med ${blockedType().name.toLowerCase()} behöver frågan visas som ${listWords(promptsFor(blockedType().id, PROMPT_IDS).map(x => x.name.toLowerCase())).replace(" och ", " eller ")}.`
       : `Du övar på ${listWords(LEVELS.filter(l => store.levels.includes(l.id)).map(l => l.name.toLowerCase()))}.`;
     renderHardCard();
     renderClimb();
@@ -1182,14 +1197,8 @@
       m = f.x ? f.s + 1 + rand(4) : f.s;
     }
     const h = H % 12 || 12;
-    const r = Math.random();
-    // Digital answer: the question is an analog clock or words. Analog answer: a digital time or words.
-    // The child chooses on the home screen whether clocks, words or both are used.
-    const clock = type === "read" ? "clock" : "digital";
-    const both = prompts.includes("clock") && prompts.includes("words");
-    let prompt = both ? (r < (type === "read" ? 0.6 : 0.5) ? clock : "words") : prompts.includes("words") ? "words" : clock;
-    // Answering with words: the question is always a clock, analog or digital (24-hour)
-    if (type === "say") prompt = r < 0.5 ? "clock" : "digital";
+    // The child chooses on the home screen which question forms are used
+    const prompt = choosePrompt(type, prompts);
     return { f, type, h, m, H, prompt };
   }
   const target12 = (q) => (q.h % 12) * 60 + q.m;          // 0..719
@@ -1318,12 +1327,7 @@
       do H = c.level >= FIRST_24H ? rand(24) : 1 + rand(12); while (avoidH != null && H % 12 === avoidH % 12);
     }
     const h = H % 12 || 12;
-    const r = Math.random();
-    const prompts = store.prompts.length ? store.prompts : PROMPT_IDS;
-    let prompt;
-    if (t === "read") prompt = prompts.length === 2 ? (r < 0.6 ? "clock" : "words") : prompts[0] === "clock" ? "clock" : "words";
-    else if (t === "set") prompt = prompts.length === 2 ? (r < 0.5 ? "digital" : "words") : prompts[0] === "clock" ? "digital" : "words";
-    else prompt = r < 0.5 ? "clock" : "digital";
+    let prompt = choosePrompt(t, store.prompts);
     // An hour item needs a digital time to convert when answering with the analog clock or words
     if (k[0] === "h" && t !== "read") prompt = "digital";
     return { f: { type: t, s: Math.floor(m / 5) * 5, x: m % 5 !== 0 }, type: t, h, m, H, prompt, item: k };
@@ -1591,7 +1595,7 @@
     }
     const f = game.dealer.draw();
     game.dealer.seen(f);
-    return makeTask(f, game.levels, game.q && game.q.h, store.prompts.length ? store.prompts : PROMPT_IDS);
+    return makeTask(f, game.levels, game.q && game.q.h, store.prompts);
   }
 
   function nextQuestion() {
