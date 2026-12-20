@@ -15,7 +15,9 @@ Man väljer också hur man vill **svara**, med en eller båda klockorna:
 - **Digital klocka:** en analog klocka eller ett uttryck som "fem i halv fyra" visas, och man skriver tiden med siffror (`hh:mm`) på knappsatsen.
 - **Analog klocka:** ett uttryck eller en digital tid visas, och man ställer visarna. När man drar i minutvisaren följer timvisaren med, som på en riktig klocka, och om man drar i timvisaren flyttas den hela timmar. Minutvisaren snäpper till 5 minuter, eller till 1 minut på nivån 1 min. Det finns också +/−-knappar för timme och minut.
 
-**Varje fråga har en dagsdel**, så att bara ett klockslag är rätt: på natten (00–05), på morgonen (06–09), på förmiddagen (10–11), mitt på dagen (12), på eftermiddagen (13–17) eller på kvällen (18–23). "Kvart i fem på eftermiddagen" ska alltså skrivas `16:45`, och `04:45` räknas som fel. Digitala tider visas alltid med 24 timmar. Svarar man `04:45` har man läst klockan rätt men inte räknat om till 24 timmar, och då säger appen "Nästan! Tänk på att det är på eftermiddagen."
+**Svarar man med digital klocka har varje fråga en dagsdel**, så att bara ett klockslag är rätt: på natten (00–05), på morgonen (06–09), på förmiddagen (10–11), mitt på dagen (12), på eftermiddagen (13–17) eller på kvällen (18–23). "Kvart i fem på eftermiddagen" ska alltså skrivas `16:45`, och `04:45` räknas som fel. Svarar man `04:45` har man läst klockan rätt men inte räknat om till 24 timmar, och då säger appen "Nästan! Tänk på att det är på eftermiddagen."
+
+**Svarar man med analog klocka** spelar dagsdelen ingen roll, eftersom urtavlan bara har 12 timmar. Uttrycken visas därför utan dagsdel, till exempel "Tjugo i sju". Digitala tider visas däremot med 24 timmar, till exempel `16:45`, och då måste man själv räkna ut att det är kvart i fem. Ställer man rätt minuter men på en helt annan timme säger appen "Nästan! 16 betyder klockan fyra på eftermiddagen."
 
 Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv, halv, fem över halv, tjugo i, kvart i, tio i och fem i. Enstaka minuter uttrycks som "sju minuter över tre", "sju minuter i halv fyra", "åtta minuter över halv fyra" och "sexton minuter i fyra".
 
@@ -27,9 +29,9 @@ Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv
 ### Vad som räknas som en "uppgift"
 Statistik sparas på två sätt:
 - **Per minutläge och klocka**, till exempel "Digital · kvart i" eller "Analog · fem i halv". Enstaka minuter samlas per femminutersintervall, till exempel "Digital · :21–:24". Kortleken består av de här uppgifterna, och varje fråga är en konkret tid med en slumpad timme på dygnet.
-- **Per timme på dygnet** ("Timme 16"), för digitala svar. Här mäts om man räknar om rätt till 24 timmar.
+- **Per timme på dygnet** ("Timme 16"). Här mäts om man räknar om rätt mellan 12 och 24 timmar: när man skriver en digital tid, och när man ställer en analog klocka efter en digital tid efter 12:59.
 
-Ett digitalt svar delas upp. Har man läst klockan rätt (rätt minuter, och rätt timme på en 12-timmarsklocka) räknas minutläget som rätt, och då räknas timmen som rätt eller fel beroende på om 24-timmarstiden stämmer. Har man läst klockan fel räknas minutläget som fel, och timmen räknas inte alls. Ett avläsningsfel som `15:45` för kvart i fem syns alltså på "kvart i", medan `04:45` för 16:45 syns på "Timme 16".
+Ett digitalt svar delas upp. Har man läst klockan rätt (rätt minuter, och rätt timme på en 12-timmarsklocka) räknas minutläget som rätt, och då räknas timmen som rätt eller fel beroende på om 24-timmarstiden stämmer. Har man läst klockan fel räknas minutläget som fel, och timmen räknas inte alls. Ett avläsningsfel som `15:45` för kvart i fem syns alltså på "kvart i", medan `04:45` för 16:45 syns på "Timme 16". För analoga svar gäller samma sak: rätt minuter men en timme fel (kvart i sex i stället för kvart i fem) är ett avläsningsfel och sparas på minutläget, medan rätt minuter och en ännu större skillnad i timme (kvart i sju för `16:45`) är ett 24-timmarsfel och sparas på timmen. Ingen svarstid sparas på timmen för analoga svar, eftersom det tar längre tid att ställa visarna än att skriva.
 
 ### Hur "svårast" räknas ut
 Appen mäter svarstiden för varje uppgift som besvaras rätt på första försöket, i alla lägen. När man skriver `hh:mm` dras 0,35 s av för varje siffra efter den första, eftersom själva skrivandet tar tid. Att ställa visarna tar längre tid än att skriva, så svarstiden jämförs bara med andra svar av samma sort (digital klocka, analog klocka eller timme).

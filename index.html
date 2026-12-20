@@ -984,7 +984,8 @@
     return list;
   }
   // Turns a fact into a concrete question
-  // Every question has a part of day ("på eftermiddagen"), so exactly one time is right.
+  // A digital answer always has a part of day ("på eftermiddagen"), so exactly one time is right.
+  // An analog answer shows 12 hours, so its words have no part of day; its digital times are 24-hour.
   // An "h24" fact (only dealt in "Mina svåraste") is a digital question at that hour.
   function makeTask(f, levels, avoidH) {
     let H, m;
@@ -1004,8 +1005,9 @@
     return { f, type, h, m, H, prompt };
   }
   const target12 = (q) => (q.h % 12) * 60 + q.m;          // 0..719
-  const answerText = (q) => `${pad(q.H)}:${pad(q.m)}`;
-  const saysFull = (q) => `${says(q.h, q.m)} ${dayPart(q.H)}`;
+  // 24-hour unless the question was words for the analog clock (no part of day there)
+  const answerText = (q) => `${pad(q.type === "set" && q.prompt !== "digital" ? q.h : q.H)}:${pad(q.m)}`;
+  const saysFull = (q) => q.type === "read" ? `${says(q.h, q.m)} ${dayPart(q.H)}` : says(q.h, q.m);
   // The facts an answer is recorded on: the minute position, and for digital answers also the hour
   const minuteFact = (q) => ({ type: q.type, s: Math.floor(q.m / 5) * 5, x: q.m % 5 !== 0 });
   const hourFact = (q) => ({ type: "h24", H: q.H });
@@ -1017,7 +1019,12 @@
   // Records one answer. Digital answers are split: the minute position counts as right if the clock was
   // read right, and only then is the hour scored on whether it was converted to 24-hour time.
   function recordAnswer(q, res, ms = null) {
-    if (q.type === "set") return record(minuteFact(q), res.ok, res.ok ? ms : null);
+    if (q.type === "set") {
+      record(minuteFact(q), res.read, res.ok ? ms : null);
+      // No time on the hour: setting hands takes longer than typing, and hour times are compared with typing
+      if (res.conv && res.read) record(hourFact(q), res.ok);
+      return;
+    }
     record(minuteFact(q), res.read, res.ok ? ms : null);
     if (res.read) record(hourFact(q), res.ok, res.ok ? ms : null);
   }
@@ -1286,7 +1293,8 @@
     } else if (q.prompt === "digital") {
       html = `<div class="digital">${answerText(q)}</div>`;
     } else {
-      html = `<div class="words">${cap(says(q.h, q.m))}<span class="part">${dayPart(q.H)}</span></div>`;
+      // The part of day only matters for a digital answer; an analog clock shows 12 hours
+      html = `<div class="words">${cap(says(q.h, q.m))}${q.type === "read" ? `<span class="part">${dayPart(q.H)}</span>` : ""}</div>`;
     }
     $("prompt").innerHTML = html;
     if (kind === "set") {
@@ -1370,8 +1378,14 @@
     if (q.type === "set") {
       const v = mod(setT, 720);
       // Shown in the same half of the day as the question, so it compares with the right answer
-      const gH = Math.floor(v / 60) + (q.H >= 12 ? 12 : 0);
-      return { ok: v === target12(q), given: `${pad(gH)}:${pad(v % 60)}`, givenT: v };
+      const gH = q.prompt === "digital" ? Math.floor(v / 60) + (q.H >= 12 ? 12 : 0) : Math.floor(v / 60) || 12;
+      const T = target12(q), ok = v === T;
+      // A digital time after 12:59 must also be converted (16:45 -> kvart i fem). Right minutes but an hour
+      // off by more than one is a 24-hour mistake; one hour off is the usual misreading ("kvart i sex").
+      const conv = q.prompt === "digital" && q.H >= 13;
+      const off = mod(Math.floor(v / 60) - Math.floor(T / 60), 12);
+      const read = ok || (conv && v % 60 === q.m && off !== 1 && off !== 11);
+      return { ok, read, conv, given: `${pad(gH)}:${pad(v % 60)}`, givenT: v };
     }
     if (input.length < 4) return null;
     const hh = +input.slice(0, 2), mm = +input.slice(2);
@@ -1428,7 +1442,9 @@
           game.queue.push({ q, wait: 3 });
           markWrong();
           // Read right but not turned into 24-hour time: say so, it is a different mistake
-          setFeedback(res.read && q.type === "read" ? `Nästan! Tänk på att det är ${dayPart(q.H)}.` : "Inte riktigt. Försök en gång till.", "bad");
+          setFeedback(!res.read ? "Inte riktigt. Försök en gång till."
+            : q.type === "read" ? `Nästan! Tänk på att det är ${dayPart(q.H)}.`
+            : `Nästan! ${q.H} betyder klockan ${NUM[q.h]} ${dayPart(q.H)}.`, "bad");
           renderStatus();
           lockThen(700, clearMark);
         } else {
