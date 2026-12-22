@@ -35,9 +35,15 @@ Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv
 
 **Kugghjul** är appens valuta. Man får 1 kugghjul för varje rätt svar på första försöket, i alla lägen, och 25 för varje märke. Kugghjulen syns överst på startsidan.
 
-**Memory vid ny nivå.** Varje gång man når en ny nivå för första gången får man spela memory: 12 kort, alltså 6 par, och 6 försök. Bakom varje par finns en effekt som man inte har än, och varje par man hittar ger den effekten. När det finns färre effekter kvar än par fylls brädet på med par som ger 15 kugghjul. Ett memory som inte har spelats, till exempel för att appen stängdes, sparas och kan spelas från startsidan.
+**Memory, en gissning per ny nivå.** Varje gång man når en ny nivå för första gången får man en gissning i memory, det vill säga att vända två kort. Memoryt har 16 kort (8 par), och brädet ligger kvar mellan nivåerna. Hittade par ligger kvar uppvända, och övriga kort vänds tillbaka på samma plats, så den som kommer ihåg var korten låg vinner fortare. Bakom varje par finns en effekt, och hittar man paret får man effekten. Det finns ingen markering för kort man redan har vänt, och inget tröstpris vid en miss. Når man flera nivåer i samma pass får man lika många gissningar, och gissningar man inte har använt sparas och kan användas från startsidan.
 
-**Effekter** som kan vinnas: Snurr (klockan snurrar vid rätt svar), Pling (ljud vid rätt svar), Konfettikanon (vid fem rätt i rad), Fanfar och Stjärnregn (vid ny nivå), Hoppande figur (figuren hoppar på resultatsidan när man klättrar), Fyrverkeri och Guldring (när allt är rätt). Ljuden skapas i appen med Web Audio, så det behövs inga ljudfiler. Effekterna finns i butiken, där man kan prova dem och slå av och på var och en. De går inte att köpa.
+När alla 8 par är hittade läggs ett nytt bräde ut med 8 nya effekter. Efter det andra brädet innehåller paren kugghjul (5–50). Enligt en simulering tar det ungefär 15–30 nya nivåer att hitta alla par på ett bräde, beroende på hur bra man minns. Det finns 39 nivåer sammanlagt (13 per stege).
+
+**Effekter**
+- *Bräde 1:* Snurr (klockan snurrar vid rätt svar), Pling (ljud vid rätt svar), Konfettikanon (vid fem rätt i rad), Fanfar och Stjärnregn (vid ny nivå), Hoppande figur (figuren hoppar på resultatsidan när man klättrar), Fyrverkeri och Guldring (när allt är rätt).
+- *Bräde 2:* Regnbågsvisare och Glittersiffror (vid rätt svar), Studs (svaret studsar vid rätt svar), Gökur (ko-ko vid rätt svar på en hel timme), Hjärtregn (vid tio rätt i rad), Ballonger (vid ny nivå), Trumvirvel (när resultatet visas) och Applåder (när allt är rätt).
+
+Ljuden skapas i appen med Web Audio, så det behövs inga ljudfiler. Effekterna finns i butiken, där man kan prova dem och slå av och på var och en. De går inte att köpa.
 
 **Klockbutiken** öppnas med kugghjulsknappen. Där köper man nya urtavlor (solen, djungel, fotbollsplan, neon, rymden, romerska siffror och bara streck) och visare (pilar, svärd och guld). Romerska siffror och bara streck gör klockan svårare att läsa. Det man väljer används på alla klockor i övningarna.
 
@@ -102,7 +108,7 @@ Under "Resultat" finns en färgkodad översikt per svarssätt och minutläge, pl
 
 ## Sparad data och uppdateringar
 Resultat och statistik sparas i webbläsarens `localStorage` under nyckeln `klockan.v1` och ska överleva alla uppdateringar:
-- **Nyckeln byts aldrig.** Dataformatet är nu version 4. Version 3 lade till nivåerna (`climb`), och befintlig statistik används för att placera barnet på rätt nivå. Version 4 lade till belöningarna (`coins`, `owned`, `equip`, `badges`, `totals`, `effects`, `memoryPending` och högsta nådda nivå per stege). Den som uppgraderar får presenterna för de nivåer som redan är nådda, men inga firanden eller memory för dem. I version 1 fanns en separat uppgiftstyp, "24-timmars". Den ingår nu i "Digital klocka", och den som hade valt den får "Digital klocka" vald i stället. Statistik och rekord finns kvar.
+- **Nyckeln byts aldrig.** Dataformatet är nu version 4. Version 3 lade till nivåerna (`climb`), och befintlig statistik används för att placera barnet på rätt nivå. Version 4 lade till belöningarna (`coins`, `owned`, `equip`, `badges`, `totals`, `effects`, `memory` (brädet), `memoryPending` (gissningar kvar) och högsta nådda nivå per stege). Den som uppgraderar får presenterna för de nivåer som redan är nådda, men inga firanden eller gissningar för dem. I version 1 fanns en separat uppgiftstyp, "24-timmars". Den ingår nu i "Digital klocka", och den som hade valt den får "Digital klocka" vald i stället. Statistik och rekord finns kvar.
    Ändras dataformatet höjs `SCHEMA` i `index.html`, och ett migreringssteg läggs till i `migrate()`. Gamla data konverteras, de kastas aldrig.
 - **Varje fält kontrolleras för sig.** Ett trasigt fält återställs utan att resten påverkas. Data som inte går att läsa alls sparas undan i `klockan.backup.unreadable` i stället för att skrivas över.
 - **Okända fält behålls**, även statistik för okända sorters uppgifter. En äldre cachad version av appen raderar alltså inte data som en nyare version har sparat.

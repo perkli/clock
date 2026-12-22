@@ -658,6 +658,18 @@
   .hero-char .char { width: 110px; height: auto; display: block; }
   .hero-char.jumping { animation: jump .8s ease-out .3s 3; }
   .confetti.stars i { width: 16px; height: 16px; border-radius: 0; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .confetti.hearts i { width: 16px; height: 15px; border-radius: 0; background: var(--bad) !important;
+    clip-path: polygon(50% 100%, 6% 52%, 0 28%, 10% 8%, 30% 0, 50% 14%, 70% 0, 90% 8%, 100% 28%, 94% 52%); }
+  .balloons { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
+  .balloons i { position: absolute; bottom: -90px; width: 44px; height: 54px; border-radius: 50% 50% 48% 48%; animation: rise linear forwards; }
+  .balloons i::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 34px; background: var(--ink-3); }
+  @keyframes rise { to { transform: translateY(calc(-100vh - 140px)); } }
+  .rainbow { animation: rainbow 1.2s linear; }
+  @keyframes rainbow { 0% { color: #dd5434; } 25% { color: #f2bd3a; } 50% { color: #2c7a5b; } 75% { color: #3f5aa8; } 100% { color: #dd5434; } }
+  .glitter .num { animation: glitter .9s ease-out; }
+  @keyframes glitter { 30% { fill: var(--gold); } 60% { fill: var(--climb); } }
+  .bounce { animation: bounce .55s ease-out; }
+  @keyframes bounce { 35% { transform: scale(1.25); } 65% { transform: scale(.94); } }
   .fireworks { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
   .fw { position: absolute; width: 0; height: 0; }
   .fw i { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; opacity: 0; animation: fw 1.1s ease-out forwards; }
@@ -671,7 +683,7 @@
     border: 1.5px solid var(--climb); transition: transform .15s;
   }
   .mcard .icon { width: 26px; height: 26px; }
-  .mcard span { font-size: 11px; font-weight: 700; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }
+  .mcard span { font-size: 11px; font-weight: 700; line-height: 1.15; max-width: 100%; }
   .mcard.up { background: var(--surface); color: var(--ink); border-color: var(--line-2); animation: flip .25s ease-out; }
   .mcard.up .icon { color: var(--climb); }
   .mcard.found { background: var(--good-tint); border-color: var(--good); }
@@ -681,18 +693,19 @@
   .mem-tries { margin: 0; font-size: 16px; color: var(--ink-2); min-height: 1.2em; }
   .mem-tries b { color: var(--ink); font-size: 18px; }
   .mem-msg { margin: 0; min-height: 1.3em; font-size: 16px; font-weight: 700; color: var(--good); }
+  .mem-msg.miss { color: var(--ink-2); }
   .shop-note { margin: -4px 0 14px; font-size: 14px; color: var(--ink-2); }
   .shop-item.locked .m-ring { fill: var(--none); stroke: var(--line-2); }
   .shop-item.locked .m-icon { stroke: var(--ink-3); }
   .shop-item .medal svg { width: 64px; height: 64px; }
   .fx-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
-  @media (max-width: 560px) { .mcard span { font-size: 10px; } .mcard .icon { width: 22px; height: 22px; } }
+  @media (max-width: 560px) { .mcard { aspect-ratio: 1; } .mcard span { font-size: 10px; } .mcard .icon { width: 22px; height: 22px; } }
   /* Short landscape phones: the memory cards in two rows of six */
   @media (orientation: landscape) and (max-height: 500px) {
     .ov-card { width: min(620px, 100%); padding: 14px 18px; gap: 6px; }
     .ov-card h2 { font-size: 22px; }
     .ov-text { font-size: 14px; }
-    .memory { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: min(100%, calc((100dvh - 190px) * 3)); }
+    .memory { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; width: min(100%, calc((100dvh - 190px) * 4)); }
     .mem-msg { min-height: 0; }
     .mcard { aspect-ratio: 1; }
   }
@@ -787,6 +800,12 @@
   <symbol id="i-burst" viewBox="0 0 24 24"><path d="M3 21l5-12 7 7z"/><path d="M14 3v2M20 5l-2 2M21 10h-2M16 8l1-1"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol>
+  <symbol id="i-rainbow" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0M6.5 18a5.5 5.5 0 0 1 11 0M10 18a2 2 0 0 1 4 0"/></symbol>
+  <symbol id="i-bird" viewBox="0 0 24 24"><path d="M4 14c0-5 4-8 8-8 3 0 5 2 5 4l3 1-3 1c0 5-4 7-8 7-3 0-5-2-5-5z"/><circle cx="14" cy="9.5" r=".8"/><path d="M8 14c2 0 4-1 5-3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
+  <symbol id="i-balloon" viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="6" ry="7"/><path d="M12 16l-1.5 2h3zM12 18c0 2-2 2-1 4"/></symbol>
+  <symbol id="i-drum" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 3l3 4M17 3l-3 4"/></symbol>
+  <symbol id="i-clap" viewBox="0 0 24 24"><path d="M8 20l-3-7a2 2 0 0 1 3.5-2L10 13V5a1.5 1.5 0 0 1 3 0v5V4a1.5 1.5 0 0 1 3 0v6V6a1.5 1.5 0 0 1 3 0v8c0 4-3 6-6 6z"/><path d="M4 5l1.5 1.5M3 9h2"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
@@ -1003,7 +1022,7 @@
   <p class="shop-lead">Byt utseende på klockan med dina kugghjul. Du tjänar kugghjul när du svarar rätt och när du får märken.</p>
   <div class="panel"><p class="eyebrow">Urtavlor</p><div class="shop-grid" id="shopFaces"></div></div>
   <div class="panel"><p class="eyebrow">Visare</p><div class="shop-grid" id="shopHands"></div></div>
-  <div class="panel"><p class="eyebrow">Effekter</p><p class="shop-note">Effekterna går inte att köpa. Du vinner dem i memory när du når en ny nivå.</p><div class="shop-grid" id="shopFx"></div></div>
+  <div class="panel"><p class="eyebrow">Effekter</p><p class="shop-note">Effekterna går inte att köpa. Varje ny nivå ger en gissning i memory, och hittar du ett par får du effekten.</p><div class="shop-grid" id="shopFx"></div></div>
 </section>
 
 <!-- ============ REWARDS (shown on top of the result) ============ -->
@@ -1123,8 +1142,9 @@
     set:  { 3: "sol", 6: "romerska", 10: "guld" },
     say:  { 3: "djungel", 6: "fotboll", 10: "streck" }
   };
-  const COINS = { answer: 1, badge: 25, duplicate: 50, memory: 15 };
-  // Effects are won in the memory game played at every new level, and can be turned off in the shop
+  const COINS = { answer: 1, badge: 25, duplicate: 50 };
+  // Effects are won in the memory game (one guess per new level) and can be turned off in the shop.
+  // Board 1 holds set 1, board 2 holds set 2; later boards hold kugghjul.
   const EFFECTS = {
     snurr:      { name: "Snurr",          icon: "repeat", desc: "Klockan snurrar ett varv när du svarar rätt" },
     pling:      { name: "Pling",          icon: "bell",   desc: "Ett glatt pling när du svarar rätt", sound: true },
@@ -1133,9 +1153,20 @@
     stjarnor:   { name: "Stjärnregn",     short: "Stjärnor", icon: "star",   desc: "Stjärnor regnar när du når en ny nivå" },
     hopp:       { name: "Hoppande figur", short: "Hopp", icon: "up",     desc: "Din figur hoppar av glädje när du klättrar upp" },
     fyrverkeri: { name: "Fyrverkeri",     short: "Raketer", icon: "spark",  desc: "Fyrverkeri när du har alla rätt" },
-    guld:       { name: "Guldring",       icon: "target", desc: "Resultatringen blir guld när du har alla rätt" }
+    guld:       { name: "Guldring",       icon: "target", desc: "Resultatringen blir guld när du har alla rätt" },
+    // set 2
+    regnbage:   { name: "Regnbågsvisare", short: "Färger", icon: "rainbow", desc: "Minutvisaren skiftar i regnbågens färger när du svarar rätt", set: 2 },
+    glitter:    { name: "Glittersiffror", short: "Glitter", icon: "spark", desc: "Siffrorna på klockan blinkar guld när du svarar rätt", set: 2 },
+    studs:      { name: "Studs",          icon: "up",     desc: "Svaret studsar stort när du svarar rätt", set: 2 },
+    gok:        { name: "Gökur",          icon: "bird",   desc: "En gök säger ko-ko när du svarar rätt på en hel timme", sound: true, set: 2 },
+    hjartan:    { name: "Hjärtregn",      short: "Hjärtan", icon: "heart", desc: "Hjärtan regnar när du har tio rätt i rad", set: 2 },
+    ballonger:  { name: "Ballonger",      short: "Ballong", icon: "balloon", desc: "Ballonger stiger när du når en ny nivå", set: 2 },
+    trumvirvel: { name: "Trumvirvel",     short: "Trumma", icon: "drum", desc: "En trumvirvel när resultatet visas", sound: true, set: 2 },
+    applader:   { name: "Applåder",       icon: "clap",   desc: "Applåder när du har alla rätt", sound: true, set: 2 }
   };
-  const MEMORY = { pairs: 6, tries: 6 };
+  const fxSet = (n) => Object.keys(EFFECTS).filter(id => (EFFECTS[id].set || 1) === n);
+  // Boards after the last set of effects: pairs of kugghjul
+  const COIN_PAIRS = [5, 10, 15, 20, 25, 30, 40, 50].map(n => "c" + n);
 
   // ---------- Storage ----------
   // Saved results must survive every app update:
@@ -1163,7 +1194,8 @@
     badges: {},    // badge id -> time earned
     totals: { right: 0, days: [] },
     effects: { owned: [], off: [] },   // effects won in memory, and those turned off
-    memoryPending: 0                   // memory games not played yet
+    memoryPending: 0,                  // memory guesses not used yet (one per new level)
+    memory: null                       // the board that stays between levels: { round, board: [16 ids], found: [positions] }
   });
 
   const isNum = (x) => typeof x === "number" && isFinite(x);
@@ -1218,7 +1250,8 @@
     const fx = raw.effects && typeof raw.effects === "object" ? raw.effects : {};
     const fxList = (x) => Array.isArray(x) ? [...new Set(x.filter(id => EFFECTS[id]))] : [];
     out.effects = Object.assign({}, fx, { owned: fxList(fx.owned), off: fxList(fx.off) });
-    out.memoryPending = Number.isInteger(raw.memoryPending) && raw.memoryPending > 0 ? Math.min(raw.memoryPending, 20) : 0;
+    out.memoryPending = Number.isInteger(raw.memoryPending) && raw.memoryPending > 0 ? Math.min(raw.memoryPending, 50) : 0;
+    out.memory = cleanMemory(raw.memory);
     if (firstRewards) {
       for (const t of TYPE_IDS) for (let n = 2; n <= out.climb[t].best + 1; n++) {
         const gift = GIFTS[t][n];
@@ -1257,6 +1290,14 @@
       out[t] = o;
     }
     return out;
+  }
+  // The memory board: 16 cards (8 pairs) that keep their places until every pair is found
+  const memIdOk = (id) => !!EFFECTS[id] || COIN_PAIRS.includes(id);
+  function cleanMemory(m) {
+    if (!m || typeof m !== "object" || !Array.isArray(m.board) || m.board.length !== 16 || !m.board.every(memIdOk)
+      || !Number.isInteger(m.round) || m.round < 1) return null;
+    const found = Array.isArray(m.found) ? [...new Set(m.found.filter(i => Number.isInteger(i) && i >= 0 && i < 16))] : [];
+    return Object.assign({}, m, { found });
   }
   function load() {
     let text = null, raw = null;
@@ -1440,7 +1481,7 @@
     // A memory game not played yet (the app was closed before it was played)
     const mb = $("playMemory");
     mb.hidden = store.memoryPending <= 0;
-    mb.innerHTML = `<svg class="icon"><use href="#i-gift"/></svg>${store.memoryPending > 1 ? `Spela memory (${store.memoryPending} väntar)` : "Du har ett memory att spela"}`;
+    mb.innerHTML = `<svg class="icon"><use href="#i-gift"/></svg>${store.memoryPending > 1 ? `Du har ${store.memoryPending} gissningar i memory` : "Du har en gissning i memory"}`;
     const rec = store.records[settingsKey()];
     $("recordLine").innerHTML = rec && ok
       ? `<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Rekord: ${rec.right} rätt på ${fmtTime(rec.used)}` : "";
@@ -1705,6 +1746,7 @@
     if (game) { game.run = ok ? (game.run || 0) + 1 : 0; game.bestRun = Math.max(game.bestRun || 0, game.run); }
     if (!ok) return;
     if (game && game.run % 5 === 0 && hasFx("kanon")) confetti();
+    if (game && game.run % 10 === 0 && hasFx("hjartan")) confetti("hearts");
     store.coins += COINS.answer;
     store.totals.right++;
     if (game) game.coins = (game.coins || 0) + COINS.answer;
@@ -1723,9 +1765,9 @@
       if (ch.to <= c.best) { x.comeback = true; continue; }
       for (let n = c.best + 2; n <= ch.to + 1; n++) {
         if (stageFor(n) > stageFor(n - 1)) queue.push({ kind: "evolve", t: ch.t, from: stageFor(n - 1), to: stageFor(n) });
-        // Every new level gives a memory game
+        // Every new level gives one guess in memory
         store.memoryPending++;
-        queue.push({ kind: "memory" });
+        if (!queue.some(q => q.kind === "memory")) queue.push({ kind: "memory" });
         const gift = GIFTS[ch.t][n];
         if (gift) {
           const dup = store.owned.includes(gift);
@@ -1821,23 +1863,63 @@
       t += dur * .85;
     }
   }
+  // Short bursts of filtered noise: drum hits and claps
+  function noise(times, freq, dur, vol = .5) {
+    const a = audioCtx();
+    if (!a) return;
+    const buf = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    for (const at of times) {
+      const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + .02 + at;
+      src.buffer = buf; f.type = "bandpass"; f.frequency.value = freq;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(a.destination); src.start(t); src.stop(t + dur + .02);
+    }
+  }
   const SOUND = {
     pling: () => tones([[1318.5, .12], [1760, .24]], "sine"),
-    fanfar: () => tones([[523.3, .14], [659.3, .14], [784, .14], [1046.5, .5]])
+    fanfar: () => tones([[523.3, .14], [659.3, .14], [784, .14], [1046.5, .5]]),
+    gok: () => tones([[659.3, .22], [523.3, .34]], "sine"),
+    trumvirvel: () => noise([...Array.from({ length: 16 }, (_, i) => i * .05), .85], 300, .12, .4),
+    applader: () => noise(Array.from({ length: 22 }, () => Math.random() * 1.4), 1400, .07, .5)
   };
   // After a right answer
   function fxRight() {
+    const clock = game.q.type === "set" ? dialSvg : $("prompt").querySelector(".clock");
     if (hasFx("pling")) SOUND.pling();
-    if (hasFx("snurr")) {
-      const el = game.q.type === "set" ? dialSvg : $("prompt").querySelector(".clock");
-      if (el) animate(el, "spin");
+    if (hasFx("gok") && game.q.m === 0) setTimeout(SOUND.gok, 150);
+    if (clock && hasFx("snurr")) animate(clock, "spin");
+    if (clock && hasFx("regnbage")) clock.querySelectorAll(".hands .mh").forEach(h => animate(h, "rainbow"));
+    if (clock && hasFx("glitter")) animate(clock, "glitter");
+    if (hasFx("studs")) {
+      const el = game.q.type === "set" ? dial : game.q.type === "say" ? $("phrase") : $("answer");
+      animate(el, "bounce");
     }
   }
   // On the result screen: a new level, and all right
   function fxResult(levelUp, perfect) {
-    if (levelUp && hasFx("fanfar")) SOUND.fanfar();
+    if (hasFx("trumvirvel")) SOUND.trumvirvel();
+    const later = hasFx("trumvirvel") ? 1000 : 0;   // after the drum roll
+    if (levelUp && hasFx("fanfar")) setTimeout(SOUND.fanfar, later);
     if (levelUp && hasFx("stjarnor")) confetti("stars");
+    if (levelUp && hasFx("ballonger")) balloons();
     if (perfect && hasFx("fyrverkeri")) fireworks();
+    if (perfect && hasFx("applader")) setTimeout(SOUND.applader, later);
+  }
+  function balloons() {
+    const box = document.createElement("div");
+    box.className = "balloons";
+    const colors = ["#dd5434", "#f2bd3a", "#3f5aa8", "#2c7a5b", "#a87204"];
+    for (let i = 0; i < 9; i++) {
+      const b = document.createElement("i");
+      b.style.left = 5 + i * 10.5 + Math.random() * 4 + "vw";
+      b.style.background = colors[i % colors.length];
+      b.style.animationDuration = 3 + Math.random() * 1.5 + "s";
+      b.style.animationDelay = Math.random() * .8 + "s";
+      box.appendChild(b);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 5600);
   }
   function fireworks() {
     const box = document.createElement("div");
@@ -1863,76 +1945,81 @@
   }
   // Shows an effect once (in the shop and when it is won)
   function fxDemo(id, el) {
-    if (id === "pling" || id === "fanfar") SOUND[id]();
+    if (SOUND[id]) SOUND[id]();
     else if (id === "kanon") confetti();
     else if (id === "stjarnor") confetti("stars");
+    else if (id === "hjartan") confetti("hearts");
     else if (id === "fyrverkeri") fireworks();
-    else if (el) animate(el, id === "snurr" ? "spin" : id === "hopp" ? "jump" : "glow");
+    else if (id === "ballonger") balloons();
+    else if (el) animate(el, id === "snurr" ? "spin" : id === "hopp" ? "jump" : id === "studs" ? "bounce" : "glow");
   }
 
-  // ---------- Memory: played at every new level ----------
-  // 6 pairs, 6 tries. Behind each pair is an effect the child does not have yet (or kugghjul when
-  // there are not enough effects left). Every pair found is won.
-  let mem = null;
+  // ---------- Memory: one guess per new level ----------
+  // One board of 16 cards (8 pairs) that stays between levels: found pairs stay face up, other cards
+  // are turned back in the same place, so remembering where they were pays off. Every new level gives
+  // one guess (two cards). When every pair is found, a new board is laid out with the next set of
+  // effects, and after the last set with kugghjul.
+  let memTurn = null;   // the guess in progress: { up: [positions], result }
+  function memoryBoard() {
+    const m = store.memory;
+    if (m && m.found.length < 16) return m;
+    const round = m ? m.round + 1 : 1;
+    const ids = fxSet(round).length === 8 ? fxSet(round) : COIN_PAIRS;
+    store.memory = { round, board: shuffle([...ids, ...ids]), found: [] };
+    save();
+    return store.memory;
+  }
+  const memWhat = (id) => id[0] === "c" && COIN_PAIRS.includes(id) ? { name: `${id.slice(1)} kugghjul`, short: `+${id.slice(1)}`, icon: "gear" } : EFFECTS[id];
   function startMemory() {
     if (store.memoryPending <= 0) return nextReward();
-    const missing = shuffle(Object.keys(EFFECTS).filter(id => !store.effects.owned.includes(id))).slice(0, MEMORY.pairs);
-    while (missing.length < MEMORY.pairs) missing.push("coins");
-    mem = { cards: shuffle([...missing, ...missing]), up: [], found: [], tries: MEMORY.tries, won: [], busy: false, done: false, msg: "" };
+    memoryBoard();
+    memTurn = { up: [], result: null };
     renderMemory();
   }
-  const memWhat = (id) => id === "coins" ? { name: `${COINS.memory} kugghjul`, short: `+${COINS.memory}`, icon: "gear" } : EFFECTS[id];
   function renderMemory() {
-    const card = $("ovCard");
-    const cards = mem.cards.map((id, i) => {
-      const open = mem.up.includes(i) || mem.found.includes(i) || mem.done, w = memWhat(id);
-      return `<button class="mcard${open ? " up" : ""}${mem.found.includes(i) ? " found" : ""}${mem.done && !mem.found.includes(i) ? " rev" : ""}" data-i="${i}" aria-label="${open ? w.name : "Kort " + (i + 1)}">`
+    const m = store.memory, card = $("ovCard"), t = memTurn;
+    const cards = m.board.map((id, i) => {
+      const found = m.found.includes(i), open = found || t.up.includes(i), w = memWhat(id);
+      return `<button class="mcard${open ? " up" : ""}${found ? " found" : ""}" data-i="${i}" aria-label="${open ? w.name : "Kort " + (i + 1)}">`
         + (open ? `<svg class="icon"><use href="#i-${w.icon}"/></svg><span>${w.short || w.name}</span>` : `<svg class="icon"><use href="#i-gear"/></svg>`) + `</button>`;
     }).join("");
-    const won = mem.won.map(id => memWhat(id).name.toLowerCase());
-    const end = !mem.done ? "" : won.length
-      ? `Du vann ${listWords(won)}! Effekterna kan du prova och slå av och på i butiken.`
-      : "Inga par den här gången. Vid nästa nivå får du en ny chans!";
-    card.innerHTML = `<p class="ov-kicker">Ny nivå</p><h2>Memory</h2>
-      <p class="ov-text">${mem.done ? end : "Hitta par! Bakom varje par finns en effekt. Hittar du paret får du effekten."}</p>
-      <p class="mem-tries">${mem.done ? "" : `Försök kvar: <b>${mem.tries}</b>`}</p>
+    const left = store.memoryPending;
+    const msg = !t.result ? "" : t.result === "miss" ? "Inget par den här gången. Kom ihåg var korten låg!"
+      : `Ett par! Du fick ${memWhat(t.result).name.toLowerCase()}.`;
+    const next = t.result ? (left > 0 ? `<button class="btn climb" id="memAgain">Gissa igen (${left} kvar)</button>` : `<button class="btn climb" id="ovNext">Fortsätt</button>`) : "";
+    const done = m.found.length === 16 ? `<p class="ov-text">Du har hittat alla par! Nästa gång väntar ett nytt bräde${fxSet(m.round + 1).length === 8 ? " med nya effekter" : ""}.</p>` : "";
+    card.innerHTML = `<p class="ov-kicker">Memory</p><h2>${t.result ? (t.result === "miss" ? "Nästan!" : "Ett par!") : "Vänd två kort"}</h2>
+      <p class="ov-text">${t.result ? "" : `Du har ${left === 1 ? "en gissning" : `${left} gissningar`}. Hittar du ett par får du det som finns bakom. Korten ligger kvar till nästa gång.`}</p>
       <div class="memory">${cards}</div>
-      <p class="mem-msg" id="memMsg">${mem.msg}</p>
-      ${mem.done ? `<button class="btn climb" id="ovNext">Fortsätt</button>` : ""}`;
+      <p class="mem-msg${t.result === "miss" ? " miss" : ""}">${msg}</p>${done}${next}`;
     card.querySelectorAll(".mcard").forEach(b => b.addEventListener("pointerdown", (e) => { e.preventDefault(); flipCard(+b.dataset.i); }));
-    if (mem.done) $("ovNext").onclick = nextReward;
+    if ($("memAgain")) $("memAgain").onclick = startMemory;
+    if ($("ovNext")) $("ovNext").onclick = nextReward;
   }
   function flipCard(i) {
-    if (!mem || mem.busy || mem.done || mem.up.includes(i) || mem.found.includes(i)) return;
-    mem.up.push(i);
-    mem.msg = "";
-    if (mem.up.length === 2) {
-      const [a, b] = mem.up;
-      mem.tries--;
-      if (mem.cards[a] === mem.cards[b]) {
-        mem.found.push(a, b); mem.up = [];
-        const id = mem.cards[a];
-        if (id === "coins") store.coins += COINS.memory;
-        else if (!store.effects.owned.includes(id)) store.effects.owned.push(id);
-        mem.won.push(id);
-        mem.msg = `Ett par! Du fick ${memWhat(id).name.toLowerCase()}.`;
+    const m = store.memory, t = memTurn;
+    if (!t || t.result || t.up.includes(i) || m.found.includes(i) || t.up.length >= 2) return;
+    t.up.push(i);
+    if (t.up.length === 2) {
+      store.memoryPending = Math.max(0, store.memoryPending - 1);
+      const [a, b] = t.up, id = m.board[a];
+      if (id === m.board[b]) {
+        m.found.push(a, b);
+        if (EFFECTS[id]) { if (!store.effects.owned.includes(id)) store.effects.owned.push(id); }
+        else store.coins += +id.slice(1);
+        t.result = id;
         save();
-        if (id !== "coins") fxDemo(id);
-      } else {
-        mem.busy = true;
         renderMemory();
-        setTimeout(() => { mem.up = []; mem.busy = false; endMemoryIfDone(); renderMemory(); }, 900);
+        if (EFFECTS[id]) fxDemo(id);
         return;
       }
+      save();
+      renderMemory();
+      // Show the two cards for a moment, then turn them back in the same place
+      setTimeout(() => { if (memTurn === t) { t.up = []; t.result = "miss"; renderMemory(); } }, 1400);
+      return;
     }
-    endMemoryIfDone();
     renderMemory();
-  }
-  function endMemoryIfDone() {
-    if (mem.done || (mem.tries > 0 && mem.found.length < mem.cards.length)) return;
-    mem.done = true;
-    store.memoryPending = Math.max(0, store.memoryPending - 1);
-    save();
   }
 
   // ---------- Shop ----------
@@ -1964,7 +2051,7 @@
       const owned = store.effects.owned.includes(id), on = hasFx(id);
       const medal = `<div class="medal fx" data-fxicon="${id}">${medalSvg(e, owned)}</div>`;
       const btns = owned ? `<div class="fx-btns"><button class="btn ${on ? "climb" : "outline"}" data-fx="${id}">${on ? "På" : "Av"}</button>`
-        + `<button class="btn outline" data-try="${id}">Prova</button></div>` : `<em class="need">Hittas i memory när du når en ny nivå</em>`;
+        + `<button class="btn outline" data-try="${id}">Prova</button></div>` : `<em class="need">${(e.set || 1) <= memoryBoard().round ? "Göms i memoryt" : "Kommer i ett senare memory"}</em>`;
       return `<div class="shop-item${owned ? "" : " locked"}">${medal}<b>${e.name}</b><span>${e.desc}.</span>${btns}</div>`;
     }).join("");
     document.querySelectorAll("#shop [data-fx]").forEach(b => { b.onclick = () => {
@@ -2287,7 +2374,7 @@
     };
   }
   // Read-only hooks for the automated tests
-  window.__klockan = { mem: () => mem, EFFECTS, makeDealer, allFacts, factKey, analyse, hardestSet, says, store, game: () => game, setT: () => setT,
+  window.__klockan = { memTurn: () => memTurn, EFFECTS, makeDealer, allFacts, factKey, analyse, hardestSet, says, store, game: () => game, setT: () => setT,
                        LADDER, itemState, climbItem, updateClimb, FACES, HANDS, BADGES, charSvg, clockMarkup };
 
   // ---------- Game state ----------
@@ -2529,10 +2616,10 @@
   }
 
   function markRight() {
-    fxRight();
     if (game.q.type === "say") { renderPhrase("right"); animate($("phrase"), "pop"); }
     else if (game.q.type === "set") { dialSvg.classList.remove("wrong"); dialSvg.classList.add("right"); animate(dial, "pop"); }
     else { renderAnswer("right"); animate($("answer"), "pop"); }
+    fxRight();   // after the answer is drawn, so the effects are not wiped
   }
   function markWrong() {
     if (game.q.type === "say") { renderPhrase("wrong"); animate($("phrase"), "shake"); }
@@ -2730,7 +2817,7 @@
 
   function confetti(kind) {
     const c = document.createElement("div");
-    c.className = "confetti" + (kind === "stars" ? " stars" : "");
+    c.className = "confetti" + (kind ? " " + kind : "");
     const colors = ["#2c7a5b", "#dd5434", "#f2bd3a", "#3f5aa8", "#a87204", "#1b1a19"];
     for (let i = 0; i < 40; i++) {
       const s = document.createElement("i");
