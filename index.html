@@ -107,24 +107,29 @@
   .btn.outline { background: var(--surface); border: 1.5px solid var(--line-2); }
 
   /* ---------- Clock (inline SVG) ---------- */
+  /* A face from the shop sets the --c-* variables on the clock; the defaults are the classic clock */
   .clock { width: 100%; height: auto; overflow: visible; }
-  .clock .face { fill: var(--surface); stroke: var(--line-2); stroke-width: 2.5; transition: stroke .12s, fill .12s; }
-  .clock .tick { stroke: var(--line-2); stroke-width: 1.6; stroke-linecap: round; }
-  .clock .tick.h { stroke: var(--ink); stroke-width: 3.2; }
-  .clock .num { fill: var(--ink); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-  .clock .hh, .clock .mh { stroke-linecap: round; }
-  .clock .hh { stroke: var(--ink); stroke-width: 7.5; }
-  .clock .mh { stroke: var(--mode); stroke-width: 4.5; }
-  .clock .hub { fill: var(--ink); }
-  .clock .hub2 { fill: var(--surface); }
+  .clock .face { fill: var(--c-fill, var(--surface)); stroke: var(--c-stroke, var(--line-2)); stroke-width: 2.5; transition: stroke .12s, fill .12s, stroke-width .12s; }
+  .clock .tick { stroke: var(--c-tick, var(--line-2)); stroke-width: 1.6; stroke-linecap: round; }
+  .clock .tick.h { stroke: var(--c-tickH, var(--ink)); stroke-width: 3.2; }
+  .clock .num { fill: var(--c-num, var(--ink)); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .clock .mlab { fill: var(--c-mlab, var(--focus)); font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .clock:not(.mini) .hh { color: var(--c-hh, var(--ink)); }
+  .clock:not(.mini) .mh { color: var(--c-mh, var(--mode)); }
+  .clock:not(.mini) .hh line, .clock:not(.mini) .mh line { stroke: currentColor; stroke-linecap: round; }
+  .clock:not(.mini) .hh line { stroke-width: 7.5; }
+  .clock:not(.mini) .mh line { stroke-width: 4.5; }
+  .clock .hh line.guard, .clock .mh line.guard { stroke-width: 4; }
+  .clock .tip { fill: currentColor; stroke: none; }
+  .clock .hub { fill: var(--c-hh, var(--ink)); }
+  .clock .hub2 { fill: var(--c-fill, var(--surface)); }
   .clock .ghost { display: none; }
   .clock.show-ghost .ghost { display: block; }
-  .clock .ghost line { stroke: var(--gold); opacity: .9; }
-  .clock .ghost .hh { stroke-width: 7.5; }
-  .clock .ghost .mh { stroke-width: 4.5; }
-  .clock.right .face { stroke: var(--good); fill: var(--good-tint); }
-  .clock.wrong .face { stroke: var(--bad); fill: var(--bad-tint); }
-  .clock.anim .hands line { transition: transform .5s ease-in-out; }
+  .clock .ghost .hh, .clock .ghost .mh { color: var(--gold); opacity: .9; }
+  .clock.right .face { stroke: var(--good); stroke-width: 7; }
+  .clock.wrong .face { stroke: var(--bad); stroke-width: 7; }
+  .clock:not([data-skin]).right .face { fill: var(--good-tint); }
+  .clock:not([data-skin]).wrong .face { fill: var(--bad-tint); }
   /* Small clocks (chips, mistake list): no numbers, thicker strokes */
   .clock.mini .face { fill: none; stroke: currentColor; stroke-width: 10; }
   .clock.mini .tick { stroke: currentColor; stroke-width: 8; }
@@ -214,7 +219,7 @@
   .unlock span { font-size: 14px; font-weight: 700; color: var(--focus-dark); white-space: nowrap; }
   .mode.focus.locked .mode-icon { background: #9aa6c6; }
   .mode.focus.locked .btn:disabled { opacity: 1; background: transparent; color: var(--focus-dark); border: 1.5px dashed #9aa6c6; }
-  .btn .icon { width: 20px; height: 20px; }
+  .btn .icon { width: 20px; height: 20px; flex: none; }
   .mode-icon .icon { width: 26px; height: 26px; }
   .mode h3 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.4px; }
   .mode p { margin: 0; font-size: 16px; line-height: 1.45; color: #4a4741; }
@@ -554,6 +559,97 @@
   .levelmap .rungs i.done { color: #fff; }
   .levelmap .rungs i.now { color: #6e4f05; }
 
+  /* ---------- Rewards ---------- */
+  .coins-btn {
+    height: 48px; padding: 0 16px 0 12px; border-radius: 999px; flex: none;
+    border: 1.5px solid var(--gold); background: var(--gold-tint); color: #6e4f05;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 800;
+  }
+  .coins-btn .icon { color: var(--climb); fill: var(--gold); }
+  .coins-btn:active { filter: brightness(.95); }
+  .bar .coins-btn.static { margin-left: auto; }
+  .badge .icon { width: 18px; height: 18px; color: var(--climb); fill: var(--gold); }
+  .badge.coins { background: var(--gold-tint); }
+  .climb-row { grid-template-columns: 72px minmax(0, 1fr) 150px; }
+  .climb-row .cr-char { grid-column: 1; grid-row: 1 / span 4; align-self: center; }
+  .climb-row .cr-char .char { width: 72px; height: auto; display: block; }
+  .climb-row > .cr-top, .climb-row > .rungs, .climb-row > .cr-now, .climb-row > .cr-reward { grid-column: 2; }
+  .climb-row .btn { grid-column: 3; grid-row: 1 / span 4; }
+  .cr-reward { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #6e4f05; }
+  .cr-reward .icon { width: 16px; height: 16px; color: var(--climb); }
+  @media (max-width: 640px) {
+    .climb-row { grid-template-columns: 56px minmax(0, 1fr); }
+    .climb-row .cr-char { grid-row: 1 / span 3; }
+    .climb-row .cr-char .char { width: 56px; }
+    .climb-row .btn { grid-column: 1 / -1; grid-row: auto; }
+    .climb-row > .cr-reward { grid-column: 1 / -1; }
+  }
+
+  #shop { --mode: var(--climb); }
+  .shop-lead { margin: 0; font-size: 16px; color: var(--ink-2); line-height: 1.45; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+  .shop-item {
+    background: var(--paper); border: 1.5px solid transparent; border-radius: var(--r-md); padding: 14px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  }
+  .shop-item.on { border-color: var(--climb); background: var(--gold-tint); }
+  .shop-item .clock { width: 112px; height: 112px; margin-bottom: 4px; }
+  .shop-item b { font-size: 16px; }
+  .shop-item span { font-size: 13px; color: var(--ink-2); min-height: 2.6em; }
+  .shop-item .btn { height: 44px; width: 100%; font-size: 15px; padding: 0 8px; gap: 6px; }
+  .shop-item .btn .icon { width: 16px; height: 16px; flex: none; }
+  .shop-item .need { font-style: normal; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+
+  .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(245, 242, 236, .96);
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .overlay[hidden] { display: none; }
+  .ov-card {
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: 24px; padding: 28px 24px;
+    width: min(440px, 100%); max-height: 100%; overflow: auto; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px; animation: pop .3s ease-out;
+  }
+  .ov-card h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.5px; }
+  .ov-kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6e4f05; }
+  .ov-text { margin: 0; font-size: 16px; color: var(--ink-2); line-height: 1.45; }
+  .ov-card > .btn, .ov-actions { width: 100%; }
+  .ov-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ov-actions .btn:only-child { grid-column: 1 / -1; }
+  .evolve { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .evolve > div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; color: var(--ink-2); }
+  .evolve .char { width: 96px; height: auto; opacity: .7; }
+  .evolve .big .char { width: 160px; opacity: 1; animation: pop .5s ease-out .2s both; }
+  .evolve .big b { font-size: 17px; color: var(--ink); }
+  .evolve .arrow { width: 26px; height: 26px; color: var(--climb); flex: none; }
+  .giftbox svg { width: 160px; height: 160px; }
+  .giftbox .lid { transform-box: fill-box; transform-origin: center; }
+  .giftbox.opening svg { animation: shake .35s; }
+  .giftbox.opening .lid { animation: lidoff .5s .25s forwards; }
+  @keyframes lidoff { to { transform: translate(18px, -46px) rotate(24deg); opacity: 0; } }
+  .prize .clock { width: 170px; height: 170px; }
+  .medal svg { width: 56px; height: 56px; display: block; }
+  .medal.big svg { width: 112px; height: 112px; }
+  .m-ring { fill: var(--gold-tint); stroke: var(--climb); stroke-width: 2.5; }
+  .m-icon { fill: none; stroke: var(--climb); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+  .bdg { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .bdg b { font-size: 14px; }
+  .bdg span { font-size: 12px; color: var(--ink-2); line-height: 1.3; }
+  .bdg.locked .m-ring { fill: var(--none); stroke: var(--line-2); }
+  .bdg.locked .m-icon { stroke: var(--ink-3); }
+  .bdg.locked b { color: var(--ink-3); }
+  .lm-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .lm-row .char { width: 52px; height: auto; display: block; }
+  @media (max-width: 560px) {
+    .coins-btn { height: 44px; padding: 0 12px 0 10px; font-size: 16px; }
+    .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .shop-item { padding: 12px 8px; }
+    .shop-item .clock { width: 92px; height: 92px; }
+    .ov-card { padding: 22px 16px; }
+    .ov-card h2 { font-size: 24px; }
+    .evolve .char { width: 70px; }
+    .evolve .big .char { width: 120px; }
+  }
+
   /* ---------- Result ---------- */
   #result { justify-content: center; max-width: 720px; }
   .result-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 24px; }
@@ -614,7 +710,7 @@
   .danger { color: var(--bad); }
   .center { display: flex; justify-content: center; }
 
-  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
   .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 </style>
@@ -634,6 +730,12 @@
   <symbol id="i-erase" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.61 5.14 L10.70 2.08 L13.30 2.08 L13.39 5.14 L15.87 6.17 L18.09 4.07 L19.93 5.91 L17.83 8.13 L18.86 10.61 L21.92 10.70 L21.92 13.30 L18.86 13.39 L17.83 15.87 L19.93 18.09 L18.09 19.93 L15.87 17.83 L13.39 18.86 L13.30 21.92 L10.70 21.92 L10.61 18.86 L8.13 17.83 L5.91 19.93 L4.07 18.09 L6.17 15.87 L5.14 13.39 L2.08 13.30 L2.08 10.70 L5.14 10.61 L6.17 8.13 L4.07 5.91 L5.91 4.07 L8.13 6.17 Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="1"/><path d="M3 7h18v3H3zM12 7v13M12 7C10 3 6 4 7.5 7M12 7c2-4 6-3 4.5 0"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18L4 7l5 5 3-7 3 7 5-5 1 11z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v5h-5M20 12a8 8 0 0 1-14 5.3M4 20v-5h5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></symbol>
@@ -648,6 +750,7 @@
       <div class="logo"><svg viewBox="0 0 24 24"><use href="#i-dial"/></svg></div>
       <h1>Klockan</h1>
     </div>
+    <button class="coins-btn" id="openShop" aria-label="Klockbutik"><svg class="icon"><use href="#i-gear"/></svg><b id="coinCount">0</b></button>
     <button class="results-btn" id="openStats">
       <svg class="icon"><use href="#i-chart"/></svg><span>Resultat</span>
     </button>
@@ -817,6 +920,10 @@
     </div>
   </div>
   <div class="panel">
+    <p class="eyebrow" id="badgeTitle">Märken</p>
+    <div class="badges" id="badgeGrid"></div>
+  </div>
+  <div class="panel">
     <p class="eyebrow">Nivåer</p>
     <div class="levelmap" id="levelMap"></div>
   </div>
@@ -829,9 +936,24 @@
     <div id="historyWrap"></div>
   </div>
   <div class="center">
-    <button class="text-btn danger" id="resetAll">Nollställ all statistik</button>
+    <button class="text-btn danger" id="resetAll">Nollställ allt</button>
   </div>
 </section>
+
+<!-- ============ SHOP ============ -->
+<section id="shop" class="screen">
+  <div class="bar">
+    <button class="icon-btn" id="shopBack" aria-label="Tillbaka"><svg class="icon"><use href="#i-back"/></svg></button>
+    <span class="title">Klockbutik</span>
+    <span class="coins-btn static"><svg class="icon"><use href="#i-gear"/></svg><b id="shopCoins">0</b></span>
+  </div>
+  <p class="shop-lead">Byt utseende på klockan med dina kugghjul. Du tjänar kugghjul när du svarar rätt, når nya nivåer och får märken.</p>
+  <div class="panel"><p class="eyebrow">Urtavlor</p><div class="shop-grid" id="shopFaces"></div></div>
+  <div class="panel"><p class="eyebrow">Visare</p><div class="shop-grid" id="shopHands"></div></div>
+</section>
+
+<!-- ============ REWARDS (shown on top of the result) ============ -->
+<div class="overlay" id="overlay" hidden><div class="ov-card" id="ovCard"></div></div>
 
 <script>
 (() => {
@@ -898,6 +1020,55 @@
   const FIRST_24H = LADDER.findIndex(l => l.items[0][0] === "h");
   const CLIMB_KEEP = 6;     // results kept per item
 
+  // ---------- Clock skins (bought in the shop or given as presents) ----------
+  // A face sets colours (as CSS variables on the clock) and can change the numbers or add decoration.
+  const STAR_DOTS = [[-52, -30], [40, -52], [58, 22], [-30, 50], [12, 70], [-64, 12], [30, -20], [-14, -60], [66, -36], [-46, 64]];
+  const FACES = {
+    klassisk: { name: "Klassisk", price: 0, desc: "Den vanliga klockan" },
+    minuter:  { name: "Minutsiffror", price: 40, desc: "Minuterna står runt urtavlan", minutes: true },
+    djungel:  { name: "Djungel", price: 60, desc: "Grönt med blad runt kanten",
+      vars: { fill: "#e4efe8", stroke: "#2c7a5b", tick: "#9cc3ad", tickH: "#215e46", num: "#215e46", mh: "#dd5434" },
+      deco: () => Array.from({ length: 8 }, (_, i) => `<path d="M0 -99 q7 7 0 15 q-7 -8 0 -15" fill="#2c7a5b" transform="rotate(${i * 45 + 22.5})"/>`).join("") },
+    fotboll:  { name: "Fotbollsplan", price: 80, desc: "Gräsmatta med linjer",
+      vars: { fill: "#2c7a5b", stroke: "#215e46", tick: "rgba(255,255,255,.45)", tickH: "#fff", num: "#fff", hh: "#1b1a19", mh: "#f2bd3a" },
+      deco: () => `<g stroke="rgba(255,255,255,.35)" stroke-width="1.6" fill="none"><line x1="-96" y1="0" x2="96" y2="0"/><circle r="20"/>`
+        + `<rect x="-26" y="-92" width="52" height="20"/><rect x="-26" y="72" width="52" height="20"/></g>` },
+    neon:     { name: "Neon", price: 80, desc: "Svart med lysande färger",
+      vars: { fill: "#1b1a19", stroke: "#dd5434", tick: "#6b665f", tickH: "#f2bd3a", num: "#fff", hh: "#fff", mh: "#dd5434" } },
+    rymd:     { name: "Rymden", price: 100, desc: "Natthimmel med stjärnor",
+      vars: { fill: "#2f4585", stroke: "#3f5aa8", tick: "rgba(255,255,255,.35)", tickH: "#fff", num: "#f2bd3a", hh: "#fff", mh: "#f2bd3a" },
+      deco: () => STAR_DOTS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.2 : 2}" fill="${i % 4 ? "#fff" : "#f2bd3a"}"/>`).join("") },
+    romerska: { name: "Romerska siffror", price: 120, desc: "I, II, III … XII", roman: true },
+    streck:   { name: "Bara streck", price: 150, desc: "Inga siffror alls. Klarar du den?", noNum: true }
+  };
+  const HANDS = {
+    klassiska: { name: "Klassiska", price: 0, desc: "De vanliga visarna" },
+    pilar:     { name: "Pilar", price: 50, desc: "Visare med pilspetsar" },
+    svard:     { name: "Svärd", price: 90, desc: "Visare som små svärd" },
+    guld:      { name: "Guldvisare", price: 120, desc: "Visare av guld", vars: { hh: "#a87204", mh: "#f2bd3a" } }
+  };
+  const ITEM_IDS = [...Object.keys(FACES), ...Object.keys(HANDS)];
+  const itemInfo = (id) => FACES[id] || HANDS[id];
+  const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
+  // ---------- Characters and rewards on the ladders ----------
+  // One character per ladder. It grows at level 4, 8, 11 and 13 and never shrinks, even if the child
+  // goes down a level. Presents at level 3, 6 and 10 hold a shop item (50 kugghjul if already owned).
+  const CHAR_NAME = { read: "Roboten", set: "Ugglan", say: "Papegojan" };
+  const STAGE_NAMES = {
+    read: ["Lådan", "Hjälparen", "Roboten", "Jetroboten", "Guldroboten"],
+    set:  ["Ägget", "Ungen", "Ugglan", "Bokugglan", "Kunglig uggla"],
+    say:  ["Kycklingen", "Ungen", "Papegojan", "Kaptenen", "Kungen"]
+  };
+  const PARROT_WORDS = [null, "halv", "kvart i", "fem i halv", "sju över halv"];
+  const stageFor = (n) => n >= 13 ? 5 : n >= 11 ? 4 : n >= 8 ? 3 : n >= 4 ? 2 : 1;   // n = level number reached
+  const GIFTS = {
+    read: { 3: "pilar", 6: "neon", 10: "rymd" },
+    set:  { 3: "minuter", 6: "romerska", 10: "guld" },
+    say:  { 3: "djungel", 6: "fotboll", 10: "streck" }
+  };
+  const COINS = { answer: 1, level: 20, badge: 25, duplicate: 50 };
+
   // ---------- Storage ----------
   // Saved results must survive every app update:
   //  - KEY never changes. A new data shape is handled by bumping SCHEMA and adding a step to migrate().
@@ -906,7 +1077,7 @@
   //  - Before an upgrade, the previous data is copied to BACKUP_KEY.
   const KEY = "klockan.v1";
   const BACKUP_KEY = "klockan.backup";
-  const SCHEMA = 3;   // 1: original. 2: the "24-timmars" type merged into "read" (always a part of day, exact answer). 3: climbing levels
+  const SCHEMA = 4;   // 1: original. 2: the "24-timmars" type merged into "read" (always a part of day, exact answer). 3: climbing levels. 4: rewards (coins, shop items, badges)
   const defaults = () => ({
     schema: SCHEMA,
     levels: ["hel", "halv", "kvart"],
@@ -917,7 +1088,12 @@
     facts: {},     // fact key (see factKey) -> { r, w, last: [true,false,...], t: [answer ms, ...] }
     history: [],   // { date, levels, types, count, time, right, answered, used }
     records: {},   // settingsKey -> { right, used }
-    climb: cleanClimb(null, {})   // answer type -> { level, items: { item: [true,false,...] } }, see LADDER
+    climb: cleanClimb(null, {}),  // answer type -> { level, best, items: { item: [true,false,...] } }, see LADDER
+    coins: 0,      // kugghjul
+    owned: [],     // shop items owned (the free ones are not listed)
+    equip: { face: "klassisk", hands: "klassiska" },
+    badges: {},    // badge id -> time earned
+    totals: { right: 0, days: [] }
   });
 
   const isNum = (x) => typeof x === "number" && isFinite(x);
@@ -955,6 +1131,27 @@
     out.history = Array.isArray(raw.history) ? raw.history.filter(h => h && typeof h === "object" && Array.isArray(h.levels)) : [];
     out.records = raw.records && typeof raw.records === "object" ? raw.records : {};
     out.climb = cleanClimb(raw.climb, out.facts);
+    // Rewards. Before version 4 there were none: the child gets the coins and presents for the levels
+    // already reached, but no celebrations for them.
+    const firstRewards = !isNum(raw.coins);
+    out.coins = isNum(raw.coins) && raw.coins >= 0 ? Math.floor(raw.coins) : 0;
+    out.owned = Array.isArray(raw.owned) ? [...new Set(raw.owned.filter(id => ITEM_IDS.includes(id) && itemInfo(id).price > 0))] : [];
+    const eq = raw.equip && typeof raw.equip === "object" ? raw.equip : {};
+    out.equip = Object.assign({}, eq, {
+      face: FACES[eq.face] && (FACES[eq.face].price === 0 || out.owned.includes(eq.face)) ? eq.face : "klassisk",
+      hands: HANDS[eq.hands] && (HANDS[eq.hands].price === 0 || out.owned.includes(eq.hands)) ? eq.hands : "klassiska" });
+    out.badges = {};
+    if (raw.badges && typeof raw.badges === "object") for (const [k, v] of Object.entries(raw.badges)) if (isNum(v)) out.badges[k] = v;
+    const tot = raw.totals && typeof raw.totals === "object" ? raw.totals : {};
+    out.totals = Object.assign({}, tot, { right: isNum(tot.right) && tot.right >= 0 ? tot.right : 0,
+      days: Array.isArray(tot.days) ? tot.days.filter(d => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d)).slice(-400) : [] });
+    if (firstRewards) {
+      for (const t of TYPE_IDS) for (let n = 2; n <= out.climb[t].best + 1; n++) {
+        out.coins += COINS.level;
+        const gift = GIFTS[t][n];
+        if (gift && !out.owned.includes(gift)) out.owned.push(gift);
+      }
+    }
     // Schema steps go here, e.g. if ((raw.schema || 1) < 3) { ... }
     // 1 -> 2: the "h24" task type is now part of "read". Whoever practised 24-hour time keeps practising it.
     if ((isNum(raw.schema) ? raw.schema : 1) < 2 && Array.isArray(raw.types) && raw.types.includes("h24") && !out.types.includes("read")) {
@@ -975,12 +1172,14 @@
         for (const [k, v] of Object.entries(c.items)) if (Array.isArray(v)) o.items[k] = v.filter(x => typeof x === "boolean").slice(-CLIMB_KEEP);
       }
       o.level = c && Number.isInteger(c.level) && c.level >= 0 && c.level <= LADDER.length ? c.level : 0;
+      o.best = c && Number.isInteger(c.best) && c.best <= LADDER.length ? Math.max(c.best, o.level) : o.level;   // highest level reached
       if (!c) {
         for (const l of LADDER) for (const k of l.items) {
           const f = k[0] !== "h" && facts[`${t}:${k}`];
           if (f && f.last && f.last.length) o.items[k] = f.last.slice(-CLIMB_KEEP);
         }
         while (o.level < LADDER.length && levelCleared(o, o.level)) o.level++;   // placement
+        o.best = o.level;
       }
       out[t] = o;
     }
@@ -1054,6 +1253,16 @@
   // ---------- Analog clock ----------
   // viewBox is centred on 0,0 so hands rotate around the centre with a plain CSS rotate().
   const handStyle = (t) => ({ h: `transform:rotate(${t / 2}deg)`, m: `transform:rotate(${t * 6}deg)` });
+  // A hand: a line, with a tip or a guard for some of the shop's hands
+  function handMarkup(kind, cls, len, tail, style) {
+    const w = cls === "hh" ? 8 : 6;
+    let inner = `<line x1="0" y1="${tail}" x2="0" y2="${-len}"/>`;
+    if (kind === "pilar") inner = `<line x1="0" y1="${tail}" x2="0" y2="${-len + 8}"/><path class="tip" d="M0 ${-len - 6} L${w} ${-len + 9} L${-w} ${-len + 9} Z"/>`;
+    if (kind === "svard") inner = `<line x1="0" y1="${tail}" x2="0" y2="${-len + 6}"/><path class="tip" d="M0 ${-len - 5} L${w * .6} ${-len + 8} L${-w * .6} ${-len + 8} Z"/>`
+      + `<line class="guard" x1="${-w - 3}" y1="${-Math.round(len * .3)}" x2="${w + 3}" y2="${-Math.round(len * .3)}"/>`;
+    return `<g class="${cls}"${style ? ` style="${style}"` : ""}>${inner}</g>`;
+  }
+  // The clock face. o.face and o.hands default to what the child has chosen in the shop.
   function clockMarkup(t, o = {}) {
     const st = handStyle(t);
     let s = `<svg class="clock${o.mini ? " mini" : ""}" viewBox="-100 -100 200 200" aria-hidden="true">`;
@@ -1066,19 +1275,28 @@
       s += `<line class="hh" x1="0" y1="0" x2="0" y2="-40" style="${st.h}"/><line class="mh" x1="0" y1="0" x2="0" y2="-64" style="${st.m}"/>`;
       return s + `</svg>`;
     }
-    s += `<circle class="face" r="96"/>`;
+    const face = FACES[o.face || store.equip.face] || FACES.klassisk;
+    const handsId = HANDS[o.hands || store.equip.hands] ? o.hands || store.equip.hands : "klassiska";
+    const vars = Object.entries({ ...(face.vars || {}), ...(HANDS[handsId].vars || {}) }).map(([k, v]) => `--c-${k}:${v}`).join(";");
+    // With minute numbers the hour ring moves in to make room for them along the edge
+    const g = face.minutes ? { r2: 78, r1h: 67, r1: 73, num: 55, size: 15 } : { r2: 90, r1h: face.noNum ? 70 : 79, r1: 85, num: 66, size: face.roman ? 14 : 17 };
+    s = `<svg class="clock" viewBox="-100 -100 200 200" aria-hidden="true"${vars ? ` style="${vars}"` : ""}${face.vars ? ` data-skin="1"` : ""}>`;
+    s += `<circle class="face" r="96"/>` + (face.deco ? face.deco() : "");
     for (let i = 0; i < 60; i++) {
       const a = i * Math.PI / 30, x = Math.sin(a), y = -Math.cos(a), hr = i % 5 === 0;
-      const r1 = hr ? 79 : 85;
-      s += `<line class="tick${hr ? " h" : ""}" x1="${(x * r1).toFixed(2)}" y1="${(y * r1).toFixed(2)}" x2="${(x * 90).toFixed(2)}" y2="${(y * 90).toFixed(2)}"/>`;
+      const r1 = hr ? g.r1h : g.r1;
+      s += `<line class="tick${hr ? " h" : ""}" x1="${(x * r1).toFixed(2)}" y1="${(y * r1).toFixed(2)}" x2="${(x * g.r2).toFixed(2)}" y2="${(y * g.r2).toFixed(2)}"/>`;
     }
-    for (let n = 1; n <= 12; n++) {
+    if (!face.noNum) for (let n = 1; n <= 12; n++) {
       const a = n * Math.PI / 6;
-      s += `<text class="num" x="${(Math.sin(a) * 66).toFixed(2)}" y="${(-Math.cos(a) * 66).toFixed(2)}">${n}</text>`;
+      s += `<text class="num" x="${(Math.sin(a) * g.num).toFixed(2)}" y="${(-Math.cos(a) * g.num).toFixed(2)}"${g.size !== 17 ? ` style="font-size:${g.size}px"` : ""}>${face.roman ? ROMAN[n] : n}</text>`;
     }
-    if (o.ghost) s += `<g class="ghost"><line class="hh" x1="0" y1="10" x2="0" y2="-46"/><line class="mh" x1="0" y1="12" x2="0" y2="-74"/></g>`;
-    s += `<g class="hands"><line class="hh" x1="0" y1="12" x2="0" y2="-46" style="${st.h}"/>`
-       + `<line class="mh" x1="0" y1="14" x2="0" y2="-74" style="${st.m}"/></g>`
+    if (face.minutes) for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6;
+      s += `<text class="mlab" x="${(Math.sin(a) * 88).toFixed(2)}" y="${(-Math.cos(a) * 88).toFixed(2)}">${pad(i * 5)}</text>`;
+    }
+    if (o.ghost) s += `<g class="ghost">${handMarkup("klassiska", "hh", 46, 10, "")}${handMarkup("klassiska", "mh", 74, 12, "")}</g>`;
+    s += `<g class="hands">${handMarkup(handsId, "hh", 46, 12, st.h)}${handMarkup(handsId, "mh", 74, 14, st.m)}</g>`
        + `<circle class="hub" r="6"/><circle class="hub2" r="2.2"/></svg>`;
     return s;
   }
@@ -1150,6 +1368,7 @@
       : `Du övar på ${listWords(LEVELS.filter(l => store.levels.includes(l.id)).map(l => l.name.toLowerCase()))}.`;
     renderHardCard();
     renderClimb();
+    $("coinCount").textContent = store.coins;
     const rec = store.records[settingsKey()];
     $("recordLine").innerHTML = rec && ok
       ? `<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Rekord: ${rec.right} rätt på ${fmtTime(rec.used)}` : "";
@@ -1238,6 +1457,7 @@
   // read right, and only then is the hour scored on whether it was converted to 24-hour time.
   function recordAnswer(q, res, ms = null) {
     climbRecord(q, res);
+    earn(res.ok);
     if (q.type !== "read") {
       record(minuteFact(q), res.read, res.ok ? ms : null);
       // No time on the hour: setting hands or building words takes longer than typing hh:mm,
@@ -1248,6 +1468,294 @@
     record(minuteFact(q), res.read, res.ok ? ms : null);
     if (res.read) record(hourFact(q), res.ok, res.ok ? ms : null);
   }
+  // ---------- Character drawings (flat SVG, one per ladder) ----------
+  const CH = { ink: "#1b1a19", green: "#2c7a5b", greenD: "#215e46", greenT: "#e4efe8", red: "#dd5434", redD: "#b8401f", redT: "#f9e5df",
+    blue: "#3f5aa8", blueD: "#2f4585", blueT: "#e3e8f4", gold: "#f2bd3a", goldD: "#a87204", goldT: "#fbf0d2", climb: "#a87204", white: "#fff", skin: "#f1c9a5", line: "#d3cdc2" };
+  const chSvg = (inner) => `<svg class="char" viewBox="0 0 120 140" aria-hidden="true">${inner}</svg>`;
+  const chGround = `<ellipse cx="60" cy="132" rx="38" ry="5" fill="${CH.line}" opacity=".6"/>`;
+
+  // A tiny clock, used as owl eyes and emblems
+  function chEye(x, y, r, h = 10, m = 10) {
+    const ha = (h % 12 + m / 60) * 30 * Math.PI / 180, ma = m * 6 * Math.PI / 180;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${CH.white}" stroke="${CH.ink}" stroke-width="2"/>
+      <line x1="${x}" y1="${y}" x2="${x + Math.sin(ha) * r * .45}" y2="${y - Math.cos(ha) * r * .45}" stroke="${CH.ink}" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="${x}" y1="${y}" x2="${x + Math.sin(ma) * r * .72}" y2="${y - Math.cos(ma) * r * .72}" stroke="${CH.ink}" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y}" r="1.6" fill="${CH.ink}"/>`;
+  }
+  const chCrown = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-14 6 L-14 -6 L-7 1 L0 -9 L7 1 L14 -6 L14 6 Z" fill="${CH.gold}" stroke="${CH.goldD}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const chStar = (x, y, r, fill = CH.gold) => {
+    let d = ""; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; d += (i ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); }
+    return `<path d="${d}Z" fill="${fill}"/>`;
+  };
+
+  // ---------- Owl (analog clock): its eyes are clocks ----------
+  function chOwl(stage) {
+    if (stage === 1) {   // egg with clock eyes peeking out of a crack
+      return chSvg(chGround + `<path d="M60 30 C88 30 96 80 92 102 C88 124 74 130 60 130 C46 130 32 124 28 102 C24 80 32 30 60 30 Z" fill="${CH.blueT}" stroke="${CH.blue}" stroke-width="2.5"/>
+        <path d="M32 78 L44 70 L52 80 L62 68 L72 80 L80 70 L89 78" fill="none" stroke="${CH.blue}" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="44" cy="40" r="3" fill="${CH.blue}" opacity=".35"/><circle cx="76" cy="52" r="2.5" fill="${CH.blue}" opacity=".35"/>
+        ${chEye(50, 92, 8, 3, 0)}${chEye(70, 92, 8, 3, 0)}<path d="M57 104 L63 104 L60 109 Z" fill="${CH.gold}"/>`);
+    }
+    const s = stage === 2 ? .78 : 1;
+    let back = "", front = "";
+    if (stage >= 5) back += `<path d="M30 70 Q14 92 22 124 L60 112 L98 124 Q106 92 90 70 Z" fill="${CH.red}"/>`;   // mantle
+    let body = `
+      <path d="M34 50 L40 28 L50 42 Z" fill="${CH.blueD}"/><path d="M86 50 L80 28 L70 42 Z" fill="${CH.blueD}"/>
+      <ellipse cx="60" cy="82" rx="34" ry="42" fill="${CH.blue}"/>
+      <ellipse cx="60" cy="96" rx="22" ry="26" fill="${CH.blueT}"/>
+      <path d="M50 92 q4 4 8 0 M62 92 q4 4 8 0 M54 102 q4 4 8 0 M48 108 q4 4 8 0 M60 108 q4 4 8 0" fill="none" stroke="${CH.blue}" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
+      <path d="M27 76 Q18 100 32 112 Q36 96 34 78 Z" fill="${CH.blueD}"/><path d="M93 76 Q102 100 88 112 Q84 96 86 78 Z" fill="${CH.blueD}"/>
+      <ellipse cx="45" cy="64" rx="15" ry="15" fill="${CH.blueT}"/><ellipse cx="75" cy="64" rx="15" ry="15" fill="${CH.blueT}"/>
+      ${chEye(45, 64, 11, stage >= 3 ? 10 : 12, stage >= 3 ? 10 : 0)}${chEye(75, 64, 11, stage >= 3 ? 10 : 12, stage >= 3 ? 10 : 0)}
+      <path d="M55 74 L65 74 L60 84 Z" fill="${CH.gold}" stroke="${CH.goldD}" stroke-width="1"/>
+      <path d="M48 122 l-4 6 M52 122 l0 7 M56 122 l4 6 M64 122 l-4 6 M68 122 l0 7 M72 122 l4 6" stroke="${CH.gold}" stroke-width="3" stroke-linecap="round"/>`;
+    if (stage >= 4) front += `<path d="M36 104 Q60 116 84 104 L84 112 Q60 124 36 112 Z" fill="${CH.green}"/><path d="M74 108 L82 128 L72 126 Z" fill="${CH.green}"/>`;   // scarf
+    if (stage >= 4) front += `<rect x="80" y="86" width="20" height="16" rx="2" fill="${CH.red}" transform="rotate(-12 90 94)"/><line x1="84" y1="90" x2="96" y2="88" stroke="${CH.white}" stroke-width="1.5"/>`;   // book
+    if (stage >= 5) front += chCrown(60, 26, 1.1) + `<circle cx="60" cy="100" r="7" fill="${CH.gold}" stroke="${CH.goldD}" stroke-width="1.5"/>${chEye(60, 100, 4.5, 4, 0)}
+      <path d="M60 93 Q50 88 44 96" fill="none" stroke="${CH.goldD}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+    return chSvg(chGround + back + `<g transform="translate(60 126) scale(${s}) translate(-60 -126)">${body}${front}</g>`);
+  }
+
+  // ---------- Robot (digital clock): a screen for a face ----------
+  function chRobot(stage) {
+    const metal = stage >= 5 ? CH.gold : CH.green, metalD = stage >= 5 ? CH.goldD : CH.greenD;
+    if (stage === 1) {   // a small box on one wheel, waking up
+      return chSvg(chGround + `<circle cx="60" cy="118" r="10" fill="${CH.ink}"/><circle cx="60" cy="118" r="4" fill="${CH.line}"/>
+        <rect x="34" y="56" width="52" height="54" rx="10" fill="${metal}"/>
+        <rect x="42" y="66" width="36" height="24" rx="4" fill="${CH.ink}"/>
+        <rect x="49" y="76" width="7" height="3" rx="1.5" fill="${CH.gold}"/><rect x="64" y="76" width="7" height="3" rx="1.5" fill="${CH.gold}"/>
+        <circle cx="60" cy="100" r="2.5" fill="${CH.greenT}"/>`);
+    }
+    let s = "";
+    if (stage >= 4) s += `<path d="M44 92 L38 92 L36 122 Q40 132 44 122 Z" fill="${CH.red}"/><path d="M76 92 L82 92 L84 122 Q80 132 76 122 Z" fill="${CH.red}"/>
+      <path d="M38 124 Q40 136 42 124 M78 124 Q80 136 82 124" fill="${CH.gold}"/>`;   // jet pack flames behind
+    // antenna
+    s += `<line x1="60" y1="22" x2="60" y2="34" stroke="${CH.ink}" stroke-width="2.5"/>` + (stage >= 5 ? chStar(60, 18, 8) : `<circle cx="60" cy="20" r="${stage >= 3 ? 5 : 4}" fill="${stage >= 3 ? CH.red : CH.gold}"/>`);
+    // head with screen face
+    s += `<rect x="32" y="34" width="56" height="42" rx="10" fill="${metal}"/>
+      <rect x="38" y="40" width="44" height="30" rx="5" fill="${CH.ink}"/>`;
+    if (stage === 2) s += `<rect x="46" y="51" width="8" height="8" rx="2" fill="${CH.gold}"/><rect x="66" y="51" width="8" height="8" rx="2" fill="${CH.gold}"/>`;
+    else {
+      // digital-segment eyes and a happy mouth
+      s += `<path d="M45 50 h10 M45 50 v8 M55 50 v8 M45 58 h10" stroke="${CH.gold}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path d="M65 50 h10 M65 50 v8 M75 50 v8 M65 58 h10" stroke="${CH.gold}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path d="M52 63 q8 5 16 0" stroke="${CH.gold}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`;
+    }
+    s += `<rect x="28" y="48" width="5" height="14" rx="2" fill="${metalD}"/><rect x="87" y="48" width="5" height="14" rx="2" fill="${metalD}"/>`;
+    // body
+    s += `<rect x="40" y="80" width="40" height="34" rx="7" fill="${metal}"/>
+      <rect x="47" y="87" width="26" height="12" rx="3" fill="${CH.ink}"/>
+      <text x="60" y="96.5" text-anchor="middle" font-size="9" font-weight="800" fill="${CH.gold}" font-family="Menlo, monospace">${stage >= 3 ? "12:00" : "--:--"}</text>
+      <circle cx="52" cy="106" r="2.5" fill="${CH.red}"/><circle cx="60" cy="106" r="2.5" fill="${CH.gold}"/><circle cx="68" cy="106" r="2.5" fill="${CH.greenT}"/>`;
+    // arms
+    s += `<path d="M40 86 Q28 92 26 104" stroke="${metalD}" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="26" cy="106" r="4.5" fill="${CH.ink}"/>
+      <path d="M80 86 Q92 ${stage >= 3 ? 76 : 92} 96 ${stage >= 3 ? 68 : 104}" stroke="${metalD}" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="96" cy="${stage >= 3 ? 66 : 106}" r="4.5" fill="${CH.ink}"/>`;
+    // legs or wheel
+    s += stage >= 3 ? `<rect x="46" y="114" width="9" height="12" rx="2" fill="${metalD}"/><rect x="65" y="114" width="9" height="12" rx="2" fill="${metalD}"/>
+        <rect x="42" y="124" width="15" height="6" rx="3" fill="${CH.ink}"/><rect x="63" y="124" width="15" height="6" rx="3" fill="${CH.ink}"/>`
+      : `<circle cx="60" cy="122" r="8" fill="${CH.ink}"/><circle cx="60" cy="122" r="3" fill="${CH.line}"/>`;
+    return chSvg(chGround + s);
+  }
+
+  // ---------- Parrot (words): says the time ----------
+  function chParrot(stage, words) {
+    const bubble = (txt, x = 62, y = 6) => { x = Math.min(x, 118 - (txt.length * 5.6 + 14)); return `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="${txt.length * 5.6 + 14}" height="20" rx="8" fill="${CH.white}" stroke="${CH.ink}" stroke-width="1.5"/>
+      <path d="M8 19 L4 27 L14 19" fill="${CH.white}" stroke="${CH.ink}" stroke-width="1.5" stroke-linejoin="round"/><rect x="5" y="17" width="12" height="3" fill="${CH.white}"/>
+      <text x="7" y="14" font-size="10" font-weight="700" fill="${CH.ink}">${txt}</text></g>`; };
+    if (stage === 1) {   // a round chick in a shell
+      return chSvg(chGround + `<circle cx="60" cy="96" r="24" fill="${CH.red}"/>
+        <path d="M44 76 q4 -8 8 0 q4 -8 8 0" fill="${CH.red}"/>
+        <circle cx="52" cy="90" r="5" fill="${CH.white}"/><circle cx="53" cy="90" r="2.4" fill="${CH.ink}"/>
+        <circle cx="68" cy="90" r="5" fill="${CH.white}"/><circle cx="69" cy="90" r="2.4" fill="${CH.ink}"/>
+        <path d="M57 97 Q60 94 64 97 Q62 104 58 101 Z" fill="${CH.gold}" stroke="${CH.goldD}" stroke-width="1"/>
+        <path d="M32 106 L40 100 L46 108 L54 100 L60 108 L66 100 L74 108 L80 100 L88 106 L84 128 Q60 134 36 128 Z" fill="${CH.goldT}" stroke="${CH.line}" stroke-width="2" stroke-linejoin="round"/>`
+        + bubble("tick", 70, 40));
+    }
+    const small = stage === 2;
+    let s = "";
+    // tail feathers
+    const tail = stage >= 4 ? [CH.blue, CH.gold, CH.green] : stage >= 3 ? [CH.blue, CH.gold] : [CH.blue];
+    tail.forEach((col, i) => { s += `<path d="M58 ${104 + i * 2} Q${46 - i * 6} 128 ${44 - i * 7} ${small ? 128 : 136} Q${54 - i * 3} 124 66 ${106 + i * 2} Z" fill="${col}"/>`; });
+    // perch
+    s += `<rect x="22" y="112" width="76" height="6" rx="3" fill="${CH.climb}"/>`;
+    // body
+    s += `<path d="M58 40 C80 40 86 64 82 84 C78 104 66 114 56 112 C44 110 40 96 42 80 C44 58 46 40 58 40 Z" fill="${CH.red}"/>
+      <path d="M50 78 C64 76 74 86 70 104 C62 102 50 96 50 78 Z" fill="${CH.green}"/>
+      <path d="M56 84 C64 84 68 92 66 102" fill="none" stroke="${CH.greenD}" stroke-width="1.5"/>
+      <path d="M62 52 C70 50 76 54 76 60 C76 66 70 66 66 64 Z" fill="${CH.white}"/>
+      <circle cx="70" cy="58" r="4.2" fill="${CH.white}" stroke="${CH.ink}" stroke-width="1.5"/><circle cx="71" cy="58" r="2.2" fill="${CH.ink}"/>
+      <path d="M78 56 C90 56 92 70 84 74 C84 68 82 66 78 66 Z" fill="${CH.ink}"/>
+      <path d="M78 66 C82 66 84 68 84 72 L79 70 Z" fill="${CH.line}"/>
+      <path d="M52 110 l-3 6 M56 111 l0 6 M60 110 l3 6" stroke="${CH.ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+    if (stage === 4) s += `<path d="M40 44 L74 44 Q72 30 57 28 Q42 30 40 44 Z" fill="${CH.ink}"/><rect x="38" y="42" width="38" height="5" rx="2.5" fill="${CH.ink}"/>
+      <circle cx="57" cy="36" r="3.4" fill="${CH.white}"/>`;   // captain's hat
+    if (stage >= 5) s += chCrown(58, 34, 1);
+    const g = small ? `<g transform="translate(60 118) scale(.8) translate(-60 -118)">${s}</g>` : s;
+    return chSvg(chGround + g + (words ? bubble(words, small ? 66 : 76, small ? 30 : stage >= 4 ? 4 : 14) : ""));
+  }
+
+
+  // ---------- Characters ----------
+  function charSvg(t, stage) {
+    return t === "read" ? chRobot(stage) : t === "set" ? chOwl(stage) : chParrot(stage, PARROT_WORDS[stage - 1]);
+  }
+  const charStage = (t) => stageFor(store.climb[t].best + 1);
+
+  // ---------- Badges ----------
+  // x = what happened in the session that just ended
+  const BADGES = [
+    { id: "forsta",   name: "Första steget", icon: "stairs", desc: "Klara din första nivå.", test: () => TYPE_IDS.some(t => store.climb[t].best >= 1) },
+    { id: "kvart",    name: "Kvartsmästare", icon: "dial",   desc: "Få både kvart över och kvart i att sitta.",
+      test: () => TYPE_IDS.some(t => ["15", "45"].every(k => itemState(store.climb[t], k) === "sits")) },
+    { id: "tiorad",   name: "Tio i rad",     icon: "bolt",   desc: "Svara rätt tio gånger i rad.", test: (x) => x.bestRun >= 10 },
+    { id: "felfri",   name: "Felfri",        icon: "star",   desc: "Klara ett pass i Klättra utan ett enda fel.", test: (x) => x.mode === "climb" && x.total >= 10 && x.wrong === 0 },
+    { id: "blixten",  name: "Blixten",       icon: "clock",  desc: "Alla rätt i en tidsutmaning med minst tio uppgifter.", test: (x) => x.mode === "challenge" && x.total >= 10 && x.right === x.total },
+    { id: "natt",     name: "Nattuggla",     icon: "moon",   desc: "Öva efter klockan 19.", test: (x) => x.answered && new Date().getHours() >= 19 },
+    { id: "morgon",   name: "Morgonpigg",    icon: "sun",    desc: "Öva före klockan 8.", test: (x) => x.answered && new Date().getHours() < 8 },
+    { id: "comeback", name: "Comeback",      icon: "repeat", desc: "Klättra upp igen efter att ha gått ner en nivå.", test: (x) => x.comeback },
+    { id: "trilling", name: "Trilling",      icon: "target", desc: "Nå nivå 5 med alla tre sätten att svara.", test: () => TYPE_IDS.every(t => store.climb[t].best >= 4) },
+    { id: "minut",    name: "Minutmästare",  icon: "dial",   desc: "Klara nivå 11, minuter 41–59.", test: () => TYPE_IDS.some(t => store.climb[t].best >= 11) },
+    { id: "hundra",   name: "Hundra rätt",   icon: "chart",  desc: "Svara rätt 100 gånger.", test: () => store.totals.right >= 100 },
+    { id: "vecka",    name: "Sju dagar",     icon: "leaf",   desc: "Öva sju olika dagar.", test: () => store.totals.days.length >= 7 },
+    { id: "samlare",  name: "Samlare",       icon: "gift",   desc: "Äg fem saker från klockbutiken.", test: () => store.owned.length >= 5 },
+    { id: "mastare",  name: "Mästare",       icon: "crown",  desc: "Klara alla nivåer med ett sätt att svara.", test: () => TYPE_IDS.some(t => store.climb[t].best >= LADDER.length) }
+  ];
+  function newBadges(x = {}) {
+    const got = [];
+    for (const b of BADGES) if (!store.badges[b.id] && b.test(x)) { store.badges[b.id] = Date.now(); store.coins += COINS.badge; got.push(b.id); }
+    return got;
+  }
+
+  // ---------- Earning ----------
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  // Called for every first-try answer
+  function earn(ok) {
+    if (game) { game.run = ok ? (game.run || 0) + 1 : 0; game.bestRun = Math.max(game.bestRun || 0, game.run); }
+    if (!ok) return;
+    store.coins += COINS.answer;
+    store.totals.right++;
+    if (game) game.coins = (game.coins || 0) + COINS.answer;
+    const d = today();
+    if (!store.totals.days.includes(d)) store.totals.days = [...store.totals.days, d].slice(-400);
+  }
+  // After a session: rewards for levels reached for the first time, then badges.
+  // Returns the coins earned in the session and a queue of things to celebrate.
+  function sessionRewards(changes, x) {
+    const queue = [];
+    let coins = x.coins || 0;
+    for (const ch of changes) {
+      if (ch.to <= ch.from) continue;
+      const c = store.climb[ch.t];
+      if (ch.to <= c.best) { x.comeback = true; continue; }
+      for (let n = c.best + 2; n <= ch.to + 1; n++) {
+        store.coins += COINS.level; coins += COINS.level;
+        if (stageFor(n) > stageFor(n - 1)) queue.push({ kind: "evolve", t: ch.t, from: stageFor(n - 1), to: stageFor(n) });
+        const gift = GIFTS[ch.t][n];
+        if (gift) {
+          const dup = store.owned.includes(gift);
+          if (dup) { store.coins += COINS.duplicate; coins += COINS.duplicate; } else store.owned.push(gift);
+          queue.push({ kind: "gift", t: ch.t, item: gift, dup });
+        }
+      }
+      if (ch.from < c.best) x.comeback = true;
+      c.best = ch.to;
+    }
+    for (const id of newBadges(x)) { queue.push({ kind: "badge", id }); coins += COINS.badge; }
+    save();
+    return { coins, queue };
+  }
+  const coinsBadge = (n) => n > 0 ? `<div class="badge coins"><svg class="icon"><use href="#i-gear"/></svg>+${n} kugghjul</div>` : "";
+
+  // ---------- Celebrations, one at a time ----------
+  let rewardQueue = [];
+  function showRewards(queue) {
+    rewardQueue = queue.slice();
+    nextReward();
+  }
+  function nextReward() {
+    const ov = $("overlay"), card = $("ovCard");
+    const r = rewardQueue.shift();
+    if (!r) { ov.hidden = true; return; }
+    ov.hidden = false;
+    if (r.kind === "evolve") {
+      const names = STAGE_NAMES[r.t];
+      card.innerHTML = `<p class="ov-kicker">${TYPES.find(t => t.id === r.t).name}</p><h2>${CHAR_NAME[r.t]} har vuxit!</h2>
+        <div class="evolve"><div>${charSvg(r.t, r.from)}<span>${names[r.from - 1]}</span></div>
+        <svg class="icon arrow"><use href="#i-next"/></svg><div class="big">${charSvg(r.t, r.to)}<b>${names[r.to - 1]}</b></div></div>
+        <button class="btn climb" id="ovNext">Fortsätt</button>`;
+      confetti();
+    } else if (r.kind === "gift") {
+      const it = itemInfo(r.item);
+      card.innerHTML = `<p class="ov-kicker">${CHAR_NAME[r.t]} har en present till dig</p><h2>En present!</h2>
+        <div class="giftbox" id="giftBox">${giftSvg()}</div>
+        <button class="btn climb" id="ovOpen">Öppna presenten</button>`;
+      $("ovOpen").onclick = () => {
+        $("giftBox").classList.add("opening");
+        setTimeout(() => {
+          card.innerHTML = `<p class="ov-kicker">Ur presenten</p><h2>${it.name}</h2>
+            <div class="prize">${itemPreview(r.item)}</div><p class="ov-text">${it.desc}.${r.dup ? ` Den hade du redan, så du får ${COINS.duplicate} kugghjul i stället.` : ""}</p>
+            <div class="ov-actions">${r.dup || isEquipped(r.item) ? "" : `<button class="btn outline" id="ovUse">Använd nu</button>`}<button class="btn climb" id="ovNext">Fortsätt</button></div>`;
+          if ($("ovUse")) $("ovUse").onclick = () => { equip(r.item); $("ovUse").disabled = true; $("ovUse").textContent = "Används"; };
+          $("ovNext").onclick = nextReward;
+          confetti();
+        }, 650);
+      };
+      return;
+    } else {
+      const b = BADGES.find(x => x.id === r.id);
+      card.innerHTML = `<p class="ov-kicker">Nytt märke</p><h2>${b.name}</h2>
+        <div class="medal big">${medalSvg(b, true)}</div><p class="ov-text">${b.desc} Du får ${COINS.badge} kugghjul.</p>
+        <button class="btn climb" id="ovNext">Fortsätt</button>`;
+    }
+    $("ovNext").onclick = nextReward;
+  }
+  const giftSvg = () => `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="lid"><rect x="18" y="34" width="84" height="20" rx="4" fill="#f2bd3a"/>
+    <rect x="54" y="34" width="12" height="20" fill="#dd5434"/><path d="M60 34 C44 10 26 22 40 32 Z M60 34 C76 10 94 22 80 32 Z" fill="#dd5434"/></g>
+    <rect x="24" y="54" width="72" height="52" rx="4" fill="#f2bd3a"/><rect x="24" y="54" width="72" height="8" fill="#a87204" opacity=".35"/>
+    <rect x="54" y="54" width="12" height="52" fill="#dd5434"/></svg>`;
+  const medalSvg = (b, got) => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" class="m-ring"/>
+    <svg x="12" y="12" width="24" height="24" viewBox="0 0 24 24" class="m-icon"><use href="#i-${got ? b.icon : "lock"}"/></svg></svg>`;
+
+  // ---------- Shop ----------
+  const isOwned = (id) => itemInfo(id).price === 0 || store.owned.includes(id);
+  const isEquipped = (id) => store.equip.face === id || store.equip.hands === id;
+  function equip(id) {
+    if (FACES[id]) store.equip.face = id; else store.equip.hands = id;
+    save(); buildDial();
+    if ($("shop").classList.contains("active")) renderShop();
+  }
+  // A clock at ten past ten with the item on it, and the child's other choice
+  function itemPreview(id) {
+    return clockMarkup(610, FACES[id] ? { face: id } : { hands: id });
+  }
+  function renderShop() {
+    $("shopCoins").textContent = store.coins;
+    const card = (id) => {
+      const it = itemInfo(id), owned = isOwned(id), on = isEquipped(id), short = it.price - store.coins;
+      const btn = on ? `<button class="btn outline" disabled>Används</button>`
+        : owned ? `<button class="btn ink" data-use="${id}">Använd</button>`
+        : short > 0 ? `<button class="btn outline" disabled aria-label="Kostar ${it.price} kugghjul"><svg class="icon"><use href="#i-gear"/></svg>${it.price}</button>`
+        : `<button class="btn climb" data-buy="${id}" aria-label="Köp för ${it.price} kugghjul">Köp<svg class="icon"><use href="#i-gear"/></svg>${it.price}</button>`;
+      const need = !owned && short > 0 ? `<em class="need">${short} kugghjul kvar</em>` : "";
+      return `<div class="shop-item${on ? " on" : ""}">${itemPreview(id)}<b>${it.name}</b><span>${it.desc}</span>${btn}${need}</div>`;
+    };
+    $("shopFaces").innerHTML = Object.keys(FACES).map(card).join("");
+    $("shopHands").innerHTML = Object.keys(HANDS).map(card).join("");
+    document.querySelectorAll("#shop [data-use]").forEach(b => { b.onclick = () => equip(b.dataset.use); });
+    document.querySelectorAll("#shop [data-buy]").forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.buy, it = itemInfo(id);
+        if (store.coins < it.price || !confirm(`Vill du köpa ${it.name} för ${it.price} kugghjul?`)) return;
+        store.coins -= it.price;
+        store.owned.push(id);
+        equip(id);
+        const got = newBadges();
+        save(); renderShop();
+        if (got.length) showRewards(got.map(id => ({ kind: "badge", id })));
+      };
+    });
+  }
+
   // ---------- Climbing ----------
   function itemState(c, k) {
     const r = (c.items[k] || []).slice(-3);
@@ -1368,10 +1876,18 @@
       const now = top ? `<b>Alla nivåer klara!</b> Repetera för att hålla allt i form.`
         : `<b>${LADDER[L].name}</b><span class="items">${itemsHtml(c, L)}</span>`
           + (L + 1 < LADDER.length ? `<span class="next"><svg class="icon"><use href="#i-lock"/></svg>Sedan: ${LADDER[L + 1].name.toLowerCase()}</span>` : "");
+      // The next reward on this ladder: the character growing or a present
+      let reward = "";
+      for (let n = c.best + 2; n <= LADDER.length && !reward; n++) {
+        if (stageFor(n) > stageFor(n - 1)) reward = `<svg class="icon"><use href="#i-star"/></svg>${CHAR_NAME[t.id]} växer på nivå ${n}`;
+        else if (GIFTS[t.id][n]) reward = `<svg class="icon"><use href="#i-gift"/></svg>Present på nivå ${n}`;
+      }
       return `<div class="climb-row">
+        <div class="cr-char">${charSvg(t.id, charStage(t.id))}</div>
         <div class="cr-top"><b>${t.name}</b><span>${top ? "Mästare" : `Nivå ${L + 1} av ${LADDER.length}`}</span></div>
         <div class="rungs">${rungs}</div>
         <div class="cr-now">${now}</div>
+        ${reward ? `<div class="cr-reward">${reward}</div>` : ""}
         <button class="btn climb" data-climb="${t.id}">${top ? "Repetera" : "Klättra"}</button></div>`;
     }).join("");
     $("climbRows").querySelectorAll("[data-climb]").forEach(b => { b.onclick = () => startClimb(b.dataset.climb); });
@@ -1540,7 +2056,7 @@
   }
   // Read-only hooks for the automated tests
   window.__klockan = { makeDealer, allFacts, factKey, analyse, hardestSet, says, store, game: () => game, setT: () => setT,
-                       LADDER, itemState, climbItem, updateClimb };
+                       LADDER, itemState, climbItem, updateClimb, FACES, HANDS, BADGES, charSvg, clockMarkup };
 
   // ---------- Game state ----------
   let game = null;
@@ -1635,8 +2151,14 @@
   let input = "";
   let setT = 0;            // the dial's time in minutes, not wrapped, so the hands never spin backwards
   const dial = $("dial");
-  dial.innerHTML = clockMarkup(0, { ghost: true });
-  const dialSvg = dial.firstElementChild;
+  let dialSvg = null;
+  // Rebuilt when the child picks another face or hands in the shop
+  function buildDial() {
+    dial.innerHTML = clockMarkup(0, { ghost: true });
+    dialSvg = dial.firstElementChild;
+    setHands(dialSvg, setT);
+  }
+  buildDial();
 
   function showQuestion(q) {
     game.q = q; input = "";
@@ -1893,9 +2415,11 @@
     const pct = game.right / game.total;
     const msg = pct === 1 ? "Alla rätt!" : pct >= .8 ? "Riktigt bra jobbat!" : pct >= .5 ? "Bra kämpat!" : "Bra att du övar!";
     const lv = levelBadges();
+    const rw = sessionRewards(lv.changes, { mode: "challenge", right: game.right, total: game.total, wrong: game.answered - game.right,
+      bestRun: game.bestRun || 0, coins: game.coins || 0, answered: game.answered > 0 });
     renderHero(game.right, game.total, "var(--fast)", msg,
       timeUp ? `Tiden tog slut efter ${game.answered} av ${game.total} uppgifter.` : `Klar på ${fmtTime(Math.round(used))} av ${fmtTime(game.time)}.`,
-      (isRecord && prev ? `<div class="badge"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Nytt rekord</div>` : "") + lv.html);
+      (isRecord && prev ? `<div class="badge"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Nytt rekord</div>` : "") + lv.html + coinsBadge(rw.coins));
     $("mistakes").innerHTML = game.mistakes.map(x =>
       `<div class="mistake">${clockMarkup(target12(x.q), { mini: true })}<span>${x.q.type === "say" && x.q.prompt === "digital" ? digitalText(x.q) + " = " : ""}${answerText(x.q)}</span><s>${x.given}</s></div>`).join("");
     $("mistakesTitle").textContent = "Öva lite mer på";
@@ -1904,6 +2428,7 @@
     $("again").textContent = "Spela igen";
     show("result");
     if (pct >= .8 || lv.up) confetti();
+    if (rw.queue.length) setTimeout(() => showRewards(rw.queue), 900);
   }
 
   function endPractice() {
@@ -1913,12 +2438,14 @@
     const total = g.right + g.wrong;
     const hard = g.mode === "hardest", climb = g.mode === "climb";
     const lv = levelBadges();
+    const rw = sessionRewards(lv.changes, { mode: g.mode, right: g.right, total, wrong: g.wrong,
+      bestRun: g.bestRun || 0, coins: g.coins || 0, answered: true });
     // Climbing up on this ladder is the big news of the session
     const mine = climb && lv.changes.find(x => x.t === g.climbType && x.to > x.from);
     const reached = mine && (mine.to >= LADDER.length ? "Du har klarat alla nivåer!" : `Du har klättrat till nivå ${mine.to + 1}: ${LADDER[mine.to].name.toLowerCase()}.`);
     renderHero(g.right, total, hard ? "var(--focus)" : climb ? "var(--climb)" : "var(--calm)",
       mine ? "Ny nivå!" : g.wrong === 0 ? "Alla rätt direkt!" : hard ? "Bra tränat!" : climb ? "Bra klättrat!" : "Bra övat!",
-      mine ? `${reached} ${g.right} av ${total} rätt på första försöket.` : `${g.right} av ${total} rätt på första försöket.`, lv.html);
+      mine ? `${reached} ${g.right} av ${total} rätt på första försöket.` : `${g.right} av ${total} rätt på första försöket.`, lv.html + coinsBadge(rw.coins));
     if (climb) {
       // Where the child is now on this ladder, item by item
       const c = store.climb[g.climbType], L = c.level, name = TYPES.find(t => t.id === g.climbType).name;
@@ -1939,6 +2466,7 @@
     $("again").textContent = climb ? "Klättra vidare" : "Spela igen";
     show("result");
     if ((hard && total >= 10 && g.wrong === 0) || lv.up) confetti();
+    if (rw.queue.length) setTimeout(() => showRewards(rw.queue), 900);
   }
 
   function renderHero(value, total, color, title, text, extra) {
@@ -2144,10 +2672,14 @@
     $("overview").innerHTML = html;
 
     renderHardStats();
+    const got = BADGES.filter(b => store.badges[b.id]).length;
+    $("badgeTitle").textContent = `Märken, ${got} av ${BADGES.length}`;
+    $("badgeGrid").innerHTML = BADGES.map(b => `<div class="bdg${store.badges[b.id] ? "" : " locked"}"><div class="medal">${medalSvg(b, !!store.badges[b.id])}</div>`
+      + `<b>${b.name}</b><span>${b.desc}</span></div>`).join("");
     $("levelMap").innerHTML = TYPES.map(t => {
       const L = store.climb[t.id].level;
-      return `<div><p class="ov-title">${t.name} <span>${L >= LADDER.length ? "alla nivåer klara" : `nivå ${L + 1}: ${LADDER[L].name.toLowerCase()}`}</span></p>`
-        + `<div class="rungs">${LADDER.map((l, i) => `<i class="${i < L ? "done" : i === L ? "now" : ""}" title="${l.name}">${i + 1}</i>`).join("")}</div></div>`;
+      return `<div class="lm-row">${charSvg(t.id, charStage(t.id))}<div><p class="ov-title">${t.name} <span>${L >= LADDER.length ? "alla nivåer klara" : `nivå ${L + 1}: ${LADDER[L].name.toLowerCase()}`}</span></p>`
+        + `<div class="rungs">${LADDER.map((l, i) => `<i class="${i < L ? "done" : i === L ? "now" : ""}" title="${l.name}">${i + 1}</i>`).join("")}</div></div></div>`;
     }).join("");
     const h = $("historyWrap");
     if (!store.history.length) { h.innerHTML = `<p class="empty-note">Inga utmaningar ännu.</p>`; return; }
@@ -2188,11 +2720,16 @@
   };
   $("toHome").onclick = goHome;
   $("openStats").onclick = () => { renderStats(); show("stats"); };
+  $("openShop").onclick = () => { renderShop(); show("shop"); };
+  $("shopBack").onclick = goHome;
   $("statsBack").onclick = goHome;
   $("resetAll").onclick = () => {
-    if (!confirm("Vill du verkligen nollställa all statistik och alla rekord?")) return;
+    if (!confirm("Vill du verkligen nollställa all statistik, alla nivåer, kugghjul, köp och märken?")) return;
     store.facts = {}; store.history = []; store.records = {};
     store.climb = cleanClimb(null, {});
+    store.coins = 0; store.owned = []; store.equip = { face: "klassisk", hands: "klassiska" }; store.badges = {};
+    store.totals = { right: 0, days: [] };
+    buildDial();
     save(); renderStats();
   };
 

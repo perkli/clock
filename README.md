@@ -30,6 +30,19 @@ Svenska uttryck: hel, fem över, tio över, kvart över, tjugo över, fem i halv
 - **Tidsutmaning:** slumpade uppgifter på tid. Antal uppgifter (5–100) och tid (0:30–10:00) ställs in på startsidan. Omgången tar slut när alla uppgifter är klara eller när tiden är ute. Alla valda sorters uppgifter blandas. Rekord sparas per inställning, alltså per kombination av nivåer, uppgifter, antal och tid. Efteråt ser man vilka uppgifter som blev fel och vad man svarade.
 - **Mina svåraste:** ett pass med 20 uppgifter på det man har svårast för, oavsett vilka nivåer som är valda. Läget låses upp när appen har sett minst 8 olika uppgifter och 10 tidtagna svar. Innan dess visas läget som låst, med en förloppsindikator och hur många svar som är kvar.
 
+### Belöningar
+**Figurer.** Varje stege har en egen figur: **roboten** för digital klocka, **ugglan** för analog klocka (ögonen är små klockor) och **papegojan** för uttryck (den pratar, och säger svårare tider ju högre den kommer). Figuren växer på nivå 4, 8, 11 och 13. Den krymper aldrig, inte ens om barnet går ner en nivå.
+
+**Kugghjul** är appens valuta. Man får 1 kugghjul för varje rätt svar på första försöket, i alla lägen, 20 för varje ny nivå man når för första gången och 25 för varje märke. Kugghjulen syns överst på startsidan.
+
+**Klockbutiken** öppnas med kugghjulsknappen. Där köper man nya urtavlor (minutsiffror, djungel, fotbollsplan, neon, rymden, romerska siffror och bara streck) och visare (pilar, svärd och guld). Vissa urtavlor är också pedagogiska: minutsiffror är en hjälp, och romerska siffror och bara streck är svårare. Det man väljer används på alla klockor i övningarna.
+
+**Presenter.** På nivå 3, 6 och 10 i varje stege får man en present med en sak från butiken. Innehållet är bestämt i förväg, så det är inget slumpspel. Har man redan köpt saken får man 50 kugghjul i stället. Startsidan visar nästa belöning på varje stege, till exempel "Present på nivå 6" eller "Ugglan växer på nivå 8".
+
+**Märken.** 14 märken, till exempel Första steget, Kvartsmästare, Tio i rad, Felfri, Blixten, Nattuggla, Comeback och Trilling. Under Resultat syns alla märken, även de man inte har fått än, med vad som krävs för dem.
+
+Efter ett pass visas det man har tjänat på resultatsidan, och nya figursteg, presenter och märken visas ett i taget.
+
 ### Nivåer
 Varje svarssätt har en egen stege med 13 nivåer. De följer ungefär hur man lär sig klockan:
 
@@ -85,7 +98,7 @@ Under "Resultat" finns en färgkodad översikt per svarssätt och minutläge, pl
 
 ## Sparad data och uppdateringar
 Resultat och statistik sparas i webbläsarens `localStorage` under nyckeln `klockan.v1` och ska överleva alla uppdateringar:
-- **Nyckeln byts aldrig.** Dataformatet är nu version 3. Version 3 lade till nivåerna (`climb`), och befintlig statistik används för att placera barnet på rätt nivå. I version 1 fanns en separat uppgiftstyp, "24-timmars". Den ingår nu i "Digital klocka", och den som hade valt den får "Digital klocka" vald i stället. Statistik och rekord finns kvar.
+- **Nyckeln byts aldrig.** Dataformatet är nu version 4. Version 3 lade till nivåerna (`climb`), och befintlig statistik används för att placera barnet på rätt nivå. Version 4 lade till belöningarna (`coins`, `owned`, `equip`, `badges`, `totals` och högsta nådda nivå per stege). Den som uppgraderar får kugghjul och presenter för de nivåer som redan är nådda, men inga firanden för dem. I version 1 fanns en separat uppgiftstyp, "24-timmars". Den ingår nu i "Digital klocka", och den som hade valt den får "Digital klocka" vald i stället. Statistik och rekord finns kvar.
    Ändras dataformatet höjs `SCHEMA` i `index.html`, och ett migreringssteg läggs till i `migrate()`. Gamla data konverteras, de kastas aldrig.
 - **Varje fält kontrolleras för sig.** Ett trasigt fält återställs utan att resten påverkas. Data som inte går att läsa alls sparas undan i `klockan.backup.unreadable` i stället för att skrivas över.
 - **Okända fält behålls**, även statistik för okända sorters uppgifter. En äldre cachad version av appen raderar alltså inte data som en nyare version har sparat.
