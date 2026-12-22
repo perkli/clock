@@ -113,7 +113,6 @@
   .clock .tick { stroke: var(--c-tick, var(--line-2)); stroke-width: 1.6; stroke-linecap: round; }
   .clock .tick.h { stroke: var(--c-tickH, var(--ink)); stroke-width: 3.2; }
   .clock .num { fill: var(--c-num, var(--ink)); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-  .clock .mlab { fill: var(--c-mlab, var(--focus)); font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
   .clock:not(.mini) .hh { color: var(--c-hh, var(--ink)); }
   .clock:not(.mini) .mh { color: var(--c-mh, var(--mode)); }
   .clock:not(.mini) .hh line, .clock:not(.mini) .mh line { stroke: currentColor; stroke-linecap: round; }
@@ -650,6 +649,54 @@
     .evolve .big .char { width: 120px; }
   }
 
+  /* ---------- Effects and memory ---------- */
+  .spin { animation: spin .7s ease-in-out; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .jump { animation: jump .7s ease-out; }
+  @keyframes jump { 30% { transform: translateY(-18px); } 55% { transform: translateY(0); } 75% { transform: translateY(-7px); } }
+  .glow .m-ring { fill: var(--gold); }
+  .hero-char .char { width: 110px; height: auto; display: block; }
+  .hero-char.jumping { animation: jump .8s ease-out .3s 3; }
+  .confetti.stars i { width: 16px; height: 16px; border-radius: 0; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .fireworks { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+  .fw { position: absolute; width: 0; height: 0; }
+  .fw i { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; opacity: 0; animation: fw 1.1s ease-out forwards; }
+  @keyframes fw { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+  .mem-btn { width: 100%; }
+  .mem-btn[hidden] { display: none; }
+  .memory { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .mcard {
+    aspect-ratio: 3 / 4; border-radius: 12px; background: var(--climb); color: var(--gold);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px;
+    border: 1.5px solid var(--climb); transition: transform .15s;
+  }
+  .mcard .icon { width: 26px; height: 26px; }
+  .mcard span { font-size: 11px; font-weight: 700; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }
+  .mcard.up { background: var(--surface); color: var(--ink); border-color: var(--line-2); animation: flip .25s ease-out; }
+  .mcard.up .icon { color: var(--climb); }
+  .mcard.found { background: var(--good-tint); border-color: var(--good); }
+  .mcard.found .icon { color: var(--good); }
+  .mcard.rev { opacity: .45; }
+  @keyframes flip { from { transform: scaleX(.2); } to { transform: scaleX(1); } }
+  .mem-tries { margin: 0; font-size: 16px; color: var(--ink-2); min-height: 1.2em; }
+  .mem-tries b { color: var(--ink); font-size: 18px; }
+  .mem-msg { margin: 0; min-height: 1.3em; font-size: 16px; font-weight: 700; color: var(--good); }
+  .shop-note { margin: -4px 0 14px; font-size: 14px; color: var(--ink-2); }
+  .shop-item.locked .m-ring { fill: var(--none); stroke: var(--line-2); }
+  .shop-item.locked .m-icon { stroke: var(--ink-3); }
+  .shop-item .medal svg { width: 64px; height: 64px; }
+  .fx-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  @media (max-width: 560px) { .mcard span { font-size: 10px; } .mcard .icon { width: 22px; height: 22px; } }
+  /* Short landscape phones: the memory cards in two rows of six */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .ov-card { width: min(620px, 100%); padding: 14px 18px; gap: 6px; }
+    .ov-card h2 { font-size: 22px; }
+    .ov-text { font-size: 14px; }
+    .memory { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: min(100%, calc((100dvh - 190px) * 3)); }
+    .mem-msg { min-height: 0; }
+    .mcard { aspect-ratio: 1; }
+  }
+
   /* ---------- Result ---------- */
   #result { justify-content: center; max-width: 720px; }
   .result-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 24px; }
@@ -735,6 +782,11 @@
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18L4 7l5 5 3-7 3 7 5-5 1 11z"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v5h-5M20 12a8 8 0 0 1-14 5.3M4 20v-5h5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-burst" viewBox="0 0 24 24"><path d="M3 21l5-12 7 7z"/><path d="M14 3v2M20 5l-2 2M21 10h-2M16 8l1-1"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
@@ -770,6 +822,7 @@
             <p>Öva nivå för nivå. När varje tid på nivån sitter, tre rätt i rad, klättrar du upp. Varje sätt att svara har sin egen stege.</p>
           </div>
         </div>
+        <button class="btn climb mem-btn" id="playMemory" hidden></button>
         <div class="climb-rows" id="climbRows"></div>
       </div>
 
@@ -947,9 +1000,10 @@
     <span class="title">Klockbutik</span>
     <span class="coins-btn static"><svg class="icon"><use href="#i-gear"/></svg><b id="shopCoins">0</b></span>
   </div>
-  <p class="shop-lead">Byt utseende på klockan med dina kugghjul. Du tjänar kugghjul när du svarar rätt, når nya nivåer och får märken.</p>
+  <p class="shop-lead">Byt utseende på klockan med dina kugghjul. Du tjänar kugghjul när du svarar rätt och när du får märken.</p>
   <div class="panel"><p class="eyebrow">Urtavlor</p><div class="shop-grid" id="shopFaces"></div></div>
   <div class="panel"><p class="eyebrow">Visare</p><div class="shop-grid" id="shopHands"></div></div>
+  <div class="panel"><p class="eyebrow">Effekter</p><p class="shop-note">Effekterna går inte att köpa. Du vinner dem i memory när du når en ny nivå.</p><div class="shop-grid" id="shopFx"></div></div>
 </section>
 
 <!-- ============ REWARDS (shown on top of the result) ============ -->
@@ -1025,7 +1079,9 @@
   const STAR_DOTS = [[-52, -30], [40, -52], [58, 22], [-30, 50], [12, 70], [-64, 12], [30, -20], [-14, -60], [66, -36], [-46, 64]];
   const FACES = {
     klassisk: { name: "Klassisk", price: 0, desc: "Den vanliga klockan" },
-    minuter:  { name: "Minutsiffror", price: 40, desc: "Minuterna står runt urtavlan", minutes: true },
+    sol:      { name: "Solen", price: 40, desc: "Gul med strålar runt kanten",
+      vars: { fill: "#fbf0d2", stroke: "#f2bd3a", tick: "#e3c675", tickH: "#a87204", num: "#855a03", mh: "#dd5434" },
+      deco: () => Array.from({ length: 24 }, (_, i) => `<path d="M0 -99 L3.5 -92 L-3.5 -92 Z" fill="#f2bd3a" transform="rotate(${i * 15})"/>`).join("") },
     djungel:  { name: "Djungel", price: 60, desc: "Grönt med blad runt kanten",
       vars: { fill: "#e4efe8", stroke: "#2c7a5b", tick: "#9cc3ad", tickH: "#215e46", num: "#215e46", mh: "#dd5434" },
       deco: () => Array.from({ length: 8 }, (_, i) => `<path d="M0 -99 q7 7 0 15 q-7 -8 0 -15" fill="#2c7a5b" transform="rotate(${i * 45 + 22.5})"/>`).join("") },
@@ -1064,10 +1120,22 @@
   const stageFor = (n) => n >= 13 ? 5 : n >= 11 ? 4 : n >= 8 ? 3 : n >= 4 ? 2 : 1;   // n = level number reached
   const GIFTS = {
     read: { 3: "pilar", 6: "neon", 10: "rymd" },
-    set:  { 3: "minuter", 6: "romerska", 10: "guld" },
+    set:  { 3: "sol", 6: "romerska", 10: "guld" },
     say:  { 3: "djungel", 6: "fotboll", 10: "streck" }
   };
-  const COINS = { answer: 1, level: 20, badge: 25, duplicate: 50 };
+  const COINS = { answer: 1, badge: 25, duplicate: 50, memory: 15 };
+  // Effects are won in the memory game played at every new level, and can be turned off in the shop
+  const EFFECTS = {
+    snurr:      { name: "Snurr",          icon: "repeat", desc: "Klockan snurrar ett varv när du svarar rätt" },
+    pling:      { name: "Pling",          icon: "bell",   desc: "Ett glatt pling när du svarar rätt", sound: true },
+    kanon:      { name: "Konfettikanon",  short: "Konfetti", icon: "burst",  desc: "Konfetti när du har fem rätt i rad" },
+    fanfar:     { name: "Fanfar",         icon: "music",  desc: "En fanfar när du når en ny nivå", sound: true },
+    stjarnor:   { name: "Stjärnregn",     short: "Stjärnor", icon: "star",   desc: "Stjärnor regnar när du når en ny nivå" },
+    hopp:       { name: "Hoppande figur", short: "Hopp", icon: "up",     desc: "Din figur hoppar av glädje när du klättrar upp" },
+    fyrverkeri: { name: "Fyrverkeri",     short: "Raketer", icon: "spark",  desc: "Fyrverkeri när du har alla rätt" },
+    guld:       { name: "Guldring",       icon: "target", desc: "Resultatringen blir guld när du har alla rätt" }
+  };
+  const MEMORY = { pairs: 6, tries: 6 };
 
   // ---------- Storage ----------
   // Saved results must survive every app update:
@@ -1093,7 +1161,9 @@
     owned: [],     // shop items owned (the free ones are not listed)
     equip: { face: "klassisk", hands: "klassiska" },
     badges: {},    // badge id -> time earned
-    totals: { right: 0, days: [] }
+    totals: { right: 0, days: [] },
+    effects: { owned: [], off: [] },   // effects won in memory, and those turned off
+    memoryPending: 0                   // memory games not played yet
   });
 
   const isNum = (x) => typeof x === "number" && isFinite(x);
@@ -1131,8 +1201,8 @@
     out.history = Array.isArray(raw.history) ? raw.history.filter(h => h && typeof h === "object" && Array.isArray(h.levels)) : [];
     out.records = raw.records && typeof raw.records === "object" ? raw.records : {};
     out.climb = cleanClimb(raw.climb, out.facts);
-    // Rewards. Before version 4 there were none: the child gets the coins and presents for the levels
-    // already reached, but no celebrations for them.
+    // Rewards. Before version 4 there were none: the child gets the presents for the levels already
+    // reached, but no celebrations for them.
     const firstRewards = !isNum(raw.coins);
     out.coins = isNum(raw.coins) && raw.coins >= 0 ? Math.floor(raw.coins) : 0;
     out.owned = Array.isArray(raw.owned) ? [...new Set(raw.owned.filter(id => ITEM_IDS.includes(id) && itemInfo(id).price > 0))] : [];
@@ -1145,9 +1215,12 @@
     const tot = raw.totals && typeof raw.totals === "object" ? raw.totals : {};
     out.totals = Object.assign({}, tot, { right: isNum(tot.right) && tot.right >= 0 ? tot.right : 0,
       days: Array.isArray(tot.days) ? tot.days.filter(d => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d)).slice(-400) : [] });
+    const fx = raw.effects && typeof raw.effects === "object" ? raw.effects : {};
+    const fxList = (x) => Array.isArray(x) ? [...new Set(x.filter(id => EFFECTS[id]))] : [];
+    out.effects = Object.assign({}, fx, { owned: fxList(fx.owned), off: fxList(fx.off) });
+    out.memoryPending = Number.isInteger(raw.memoryPending) && raw.memoryPending > 0 ? Math.min(raw.memoryPending, 20) : 0;
     if (firstRewards) {
       for (const t of TYPE_IDS) for (let n = 2; n <= out.climb[t].best + 1; n++) {
-        out.coins += COINS.level;
         const gift = GIFTS[t][n];
         if (gift && !out.owned.includes(gift)) out.owned.push(gift);
       }
@@ -1278,8 +1351,7 @@
     const face = FACES[o.face || store.equip.face] || FACES.klassisk;
     const handsId = HANDS[o.hands || store.equip.hands] ? o.hands || store.equip.hands : "klassiska";
     const vars = Object.entries({ ...(face.vars || {}), ...(HANDS[handsId].vars || {}) }).map(([k, v]) => `--c-${k}:${v}`).join(";");
-    // With minute numbers the hour ring moves in to make room for them along the edge
-    const g = face.minutes ? { r2: 78, r1h: 67, r1: 73, num: 55, size: 15 } : { r2: 90, r1h: face.noNum ? 70 : 79, r1: 85, num: 66, size: face.roman ? 14 : 17 };
+    const g = { r2: 90, r1h: face.noNum ? 70 : 79, r1: 85, num: 66, size: face.roman ? 14 : 17 };
     s = `<svg class="clock" viewBox="-100 -100 200 200" aria-hidden="true"${vars ? ` style="${vars}"` : ""}${face.vars ? ` data-skin="1"` : ""}>`;
     s += `<circle class="face" r="96"/>` + (face.deco ? face.deco() : "");
     for (let i = 0; i < 60; i++) {
@@ -1290,10 +1362,6 @@
     if (!face.noNum) for (let n = 1; n <= 12; n++) {
       const a = n * Math.PI / 6;
       s += `<text class="num" x="${(Math.sin(a) * g.num).toFixed(2)}" y="${(-Math.cos(a) * g.num).toFixed(2)}"${g.size !== 17 ? ` style="font-size:${g.size}px"` : ""}>${face.roman ? ROMAN[n] : n}</text>`;
-    }
-    if (face.minutes) for (let i = 0; i < 12; i++) {
-      const a = i * Math.PI / 6;
-      s += `<text class="mlab" x="${(Math.sin(a) * 88).toFixed(2)}" y="${(-Math.cos(a) * 88).toFixed(2)}">${pad(i * 5)}</text>`;
     }
     if (o.ghost) s += `<g class="ghost">${handMarkup("klassiska", "hh", 46, 10, "")}${handMarkup("klassiska", "mh", 74, 12, "")}</g>`;
     s += `<g class="hands">${handMarkup(handsId, "hh", 46, 12, st.h)}${handMarkup(handsId, "mh", 74, 14, st.m)}</g>`
@@ -1369,6 +1437,10 @@
     renderHardCard();
     renderClimb();
     $("coinCount").textContent = store.coins;
+    // A memory game not played yet (the app was closed before it was played)
+    const mb = $("playMemory");
+    mb.hidden = store.memoryPending <= 0;
+    mb.innerHTML = `<svg class="icon"><use href="#i-gift"/></svg>${store.memoryPending > 1 ? `Spela memory (${store.memoryPending} väntar)` : "Du har ett memory att spela"}`;
     const rec = store.records[settingsKey()];
     $("recordLine").innerHTML = rec && ok
       ? `<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>Rekord: ${rec.right} rätt på ${fmtTime(rec.used)}` : "";
@@ -1632,13 +1704,15 @@
   function earn(ok) {
     if (game) { game.run = ok ? (game.run || 0) + 1 : 0; game.bestRun = Math.max(game.bestRun || 0, game.run); }
     if (!ok) return;
+    if (game && game.run % 5 === 0 && hasFx("kanon")) confetti();
     store.coins += COINS.answer;
     store.totals.right++;
     if (game) game.coins = (game.coins || 0) + COINS.answer;
     const d = today();
     if (!store.totals.days.includes(d)) store.totals.days = [...store.totals.days, d].slice(-400);
   }
-  // After a session: rewards for levels reached for the first time, then badges.
+  // After a session: rewards for levels reached for the first time (memory games, character stages and
+  // presents), then badges.
   // Returns the coins earned in the session and a queue of things to celebrate.
   function sessionRewards(changes, x) {
     const queue = [];
@@ -1648,8 +1722,10 @@
       const c = store.climb[ch.t];
       if (ch.to <= c.best) { x.comeback = true; continue; }
       for (let n = c.best + 2; n <= ch.to + 1; n++) {
-        store.coins += COINS.level; coins += COINS.level;
         if (stageFor(n) > stageFor(n - 1)) queue.push({ kind: "evolve", t: ch.t, from: stageFor(n - 1), to: stageFor(n) });
+        // Every new level gives a memory game
+        store.memoryPending++;
+        queue.push({ kind: "memory" });
         const gift = GIFTS[ch.t][n];
         if (gift) {
           const dup = store.owned.includes(gift);
@@ -1675,8 +1751,9 @@
   function nextReward() {
     const ov = $("overlay"), card = $("ovCard");
     const r = rewardQueue.shift();
-    if (!r) { ov.hidden = true; return; }
+    if (!r) { ov.hidden = true; renderHome(); return; }
     ov.hidden = false;
+    if (r.kind === "memory") return startMemory();
     if (r.kind === "evolve") {
       const names = STAGE_NAMES[r.t];
       card.innerHTML = `<p class="ov-kicker">${TYPES.find(t => t.id === r.t).name}</p><h2>${CHAR_NAME[r.t]} har vuxit!</h2>
@@ -1716,6 +1793,148 @@
   const medalSvg = (b, got) => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" class="m-ring"/>
     <svg x="12" y="12" width="24" height="24" viewBox="0 0 24 24" class="m-icon"><use href="#i-${got ? b.icon : "lock"}"/></svg></svg>`;
 
+  // ---------- Effects ----------
+  const hasFx = (id) => store.effects.owned.includes(id) && !store.effects.off.includes(id);
+  // Sounds are made with the Web Audio API, so there are no sound files. iOS only allows sound after a
+  // tap, so the audio is started on the child's first tap once a sound effect is owned.
+  let audio = null;
+  function audioCtx() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+    } catch { audio = null; }
+    return audio;
+  }
+  document.addEventListener("pointerdown", () => { if (store.effects.owned.some(id => EFFECTS[id].sound)) audioCtx(); }, { passive: true });
+  function tones(notes, type = "triangle") {
+    const a = audioCtx();
+    if (!a) return;
+    let t = a.currentTime + .02;
+    for (const [freq, dur] of notes) {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.22, t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t); o.stop(t + dur + .05);
+      t += dur * .85;
+    }
+  }
+  const SOUND = {
+    pling: () => tones([[1318.5, .12], [1760, .24]], "sine"),
+    fanfar: () => tones([[523.3, .14], [659.3, .14], [784, .14], [1046.5, .5]])
+  };
+  // After a right answer
+  function fxRight() {
+    if (hasFx("pling")) SOUND.pling();
+    if (hasFx("snurr")) {
+      const el = game.q.type === "set" ? dialSvg : $("prompt").querySelector(".clock");
+      if (el) animate(el, "spin");
+    }
+  }
+  // On the result screen: a new level, and all right
+  function fxResult(levelUp, perfect) {
+    if (levelUp && hasFx("fanfar")) SOUND.fanfar();
+    if (levelUp && hasFx("stjarnor")) confetti("stars");
+    if (perfect && hasFx("fyrverkeri")) fireworks();
+  }
+  function fireworks() {
+    const box = document.createElement("div");
+    box.className = "fireworks";
+    const colors = ["#f2bd3a", "#dd5434", "#3f5aa8", "#2c7a5b"];
+    for (let b = 0; b < 4; b++) {
+      const burst = document.createElement("div");
+      burst.className = "fw";
+      burst.style.left = 15 + Math.random() * 70 + "vw";
+      burst.style.top = 12 + Math.random() * 45 + "vh";
+      for (let i = 0; i < 14; i++) {
+        const dot = document.createElement("i"), a = i / 14 * 2 * Math.PI, r = 50 + Math.random() * 30;
+        dot.style.setProperty("--dx", Math.cos(a) * r + "px");
+        dot.style.setProperty("--dy", Math.sin(a) * r + "px");
+        dot.style.background = colors[(b + i) % colors.length];
+        dot.style.animationDelay = b * .35 + "s";
+        burst.appendChild(dot);
+      }
+      box.appendChild(burst);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 3200);
+  }
+  // Shows an effect once (in the shop and when it is won)
+  function fxDemo(id, el) {
+    if (id === "pling" || id === "fanfar") SOUND[id]();
+    else if (id === "kanon") confetti();
+    else if (id === "stjarnor") confetti("stars");
+    else if (id === "fyrverkeri") fireworks();
+    else if (el) animate(el, id === "snurr" ? "spin" : id === "hopp" ? "jump" : "glow");
+  }
+
+  // ---------- Memory: played at every new level ----------
+  // 6 pairs, 6 tries. Behind each pair is an effect the child does not have yet (or kugghjul when
+  // there are not enough effects left). Every pair found is won.
+  let mem = null;
+  function startMemory() {
+    if (store.memoryPending <= 0) return nextReward();
+    const missing = shuffle(Object.keys(EFFECTS).filter(id => !store.effects.owned.includes(id))).slice(0, MEMORY.pairs);
+    while (missing.length < MEMORY.pairs) missing.push("coins");
+    mem = { cards: shuffle([...missing, ...missing]), up: [], found: [], tries: MEMORY.tries, won: [], busy: false, done: false, msg: "" };
+    renderMemory();
+  }
+  const memWhat = (id) => id === "coins" ? { name: `${COINS.memory} kugghjul`, short: `+${COINS.memory}`, icon: "gear" } : EFFECTS[id];
+  function renderMemory() {
+    const card = $("ovCard");
+    const cards = mem.cards.map((id, i) => {
+      const open = mem.up.includes(i) || mem.found.includes(i) || mem.done, w = memWhat(id);
+      return `<button class="mcard${open ? " up" : ""}${mem.found.includes(i) ? " found" : ""}${mem.done && !mem.found.includes(i) ? " rev" : ""}" data-i="${i}" aria-label="${open ? w.name : "Kort " + (i + 1)}">`
+        + (open ? `<svg class="icon"><use href="#i-${w.icon}"/></svg><span>${w.short || w.name}</span>` : `<svg class="icon"><use href="#i-gear"/></svg>`) + `</button>`;
+    }).join("");
+    const won = mem.won.map(id => memWhat(id).name.toLowerCase());
+    const end = !mem.done ? "" : won.length
+      ? `Du vann ${listWords(won)}! Effekterna kan du prova och slå av och på i butiken.`
+      : "Inga par den här gången. Vid nästa nivå får du en ny chans!";
+    card.innerHTML = `<p class="ov-kicker">Ny nivå</p><h2>Memory</h2>
+      <p class="ov-text">${mem.done ? end : "Hitta par! Bakom varje par finns en effekt. Hittar du paret får du effekten."}</p>
+      <p class="mem-tries">${mem.done ? "" : `Försök kvar: <b>${mem.tries}</b>`}</p>
+      <div class="memory">${cards}</div>
+      <p class="mem-msg" id="memMsg">${mem.msg}</p>
+      ${mem.done ? `<button class="btn climb" id="ovNext">Fortsätt</button>` : ""}`;
+    card.querySelectorAll(".mcard").forEach(b => b.addEventListener("pointerdown", (e) => { e.preventDefault(); flipCard(+b.dataset.i); }));
+    if (mem.done) $("ovNext").onclick = nextReward;
+  }
+  function flipCard(i) {
+    if (!mem || mem.busy || mem.done || mem.up.includes(i) || mem.found.includes(i)) return;
+    mem.up.push(i);
+    mem.msg = "";
+    if (mem.up.length === 2) {
+      const [a, b] = mem.up;
+      mem.tries--;
+      if (mem.cards[a] === mem.cards[b]) {
+        mem.found.push(a, b); mem.up = [];
+        const id = mem.cards[a];
+        if (id === "coins") store.coins += COINS.memory;
+        else if (!store.effects.owned.includes(id)) store.effects.owned.push(id);
+        mem.won.push(id);
+        mem.msg = `Ett par! Du fick ${memWhat(id).name.toLowerCase()}.`;
+        save();
+        if (id !== "coins") fxDemo(id);
+      } else {
+        mem.busy = true;
+        renderMemory();
+        setTimeout(() => { mem.up = []; mem.busy = false; endMemoryIfDone(); renderMemory(); }, 900);
+        return;
+      }
+    }
+    endMemoryIfDone();
+    renderMemory();
+  }
+  function endMemoryIfDone() {
+    if (mem.done || (mem.tries > 0 && mem.found.length < mem.cards.length)) return;
+    mem.done = true;
+    store.memoryPending = Math.max(0, store.memoryPending - 1);
+    save();
+  }
+
   // ---------- Shop ----------
   const isOwned = (id) => itemInfo(id).price === 0 || store.owned.includes(id);
   const isEquipped = (id) => store.equip.face === id || store.equip.hands === id;
@@ -1741,6 +1960,19 @@
     };
     $("shopFaces").innerHTML = Object.keys(FACES).map(card).join("");
     $("shopHands").innerHTML = Object.keys(HANDS).map(card).join("");
+    $("shopFx").innerHTML = Object.entries(EFFECTS).map(([id, e]) => {
+      const owned = store.effects.owned.includes(id), on = hasFx(id);
+      const medal = `<div class="medal fx" data-fxicon="${id}">${medalSvg(e, owned)}</div>`;
+      const btns = owned ? `<div class="fx-btns"><button class="btn ${on ? "climb" : "outline"}" data-fx="${id}">${on ? "På" : "Av"}</button>`
+        + `<button class="btn outline" data-try="${id}">Prova</button></div>` : `<em class="need">Hittas i memory när du når en ny nivå</em>`;
+      return `<div class="shop-item${owned ? "" : " locked"}">${medal}<b>${e.name}</b><span>${e.desc}.</span>${btns}</div>`;
+    }).join("");
+    document.querySelectorAll("#shop [data-fx]").forEach(b => { b.onclick = () => {
+      const id = b.dataset.fx, off = store.effects.off;
+      store.effects.off = off.includes(id) ? off.filter(x => x !== id) : [...off, id];
+      save(); renderShop();
+    }; });
+    document.querySelectorAll("#shop [data-try]").forEach(b => { b.onclick = () => fxDemo(b.dataset.try, document.querySelector(`[data-fxicon="${b.dataset.try}"]`)); });
     document.querySelectorAll("#shop [data-use]").forEach(b => { b.onclick = () => equip(b.dataset.use); });
     document.querySelectorAll("#shop [data-buy]").forEach(b => {
       b.onclick = () => {
@@ -2055,7 +2287,7 @@
     };
   }
   // Read-only hooks for the automated tests
-  window.__klockan = { makeDealer, allFacts, factKey, analyse, hardestSet, says, store, game: () => game, setT: () => setT,
+  window.__klockan = { mem: () => mem, EFFECTS, makeDealer, allFacts, factKey, analyse, hardestSet, says, store, game: () => game, setT: () => setT,
                        LADDER, itemState, climbItem, updateClimb, FACES, HANDS, BADGES, charSvg, clockMarkup };
 
   // ---------- Game state ----------
@@ -2297,6 +2529,7 @@
   }
 
   function markRight() {
+    fxRight();
     if (game.q.type === "say") { renderPhrase("right"); animate($("phrase"), "pop"); }
     else if (game.q.type === "set") { dialSvg.classList.remove("wrong"); dialSvg.classList.add("right"); animate(dial, "pop"); }
     else { renderAnswer("right"); animate($("answer"), "pop"); }
@@ -2428,7 +2661,8 @@
     $("again").textContent = "Spela igen";
     show("result");
     if (pct >= .8 || lv.up) confetti();
-    if (rw.queue.length) setTimeout(() => showRewards(rw.queue), 900);
+    fxResult(lv.up, game.total >= 5 && game.right === game.total);
+    if (rw.queue.length) setTimeout(() => showRewards(rw.queue), lv.up ? 1600 : 900);
   }
 
   function endPractice() {
@@ -2443,9 +2677,11 @@
     // Climbing up on this ladder is the big news of the session
     const mine = climb && lv.changes.find(x => x.t === g.climbType && x.to > x.from);
     const reached = mine && (mine.to >= LADDER.length ? "Du har klarat alla nivåer!" : `Du har klättrat till nivå ${mine.to + 1}: ${LADDER[mine.to].name.toLowerCase()}.`);
+    // Climbing shows the character, jumping for joy on a new level with the "Hoppande figur" effect
+    const top = climb ? `<div class="hero-char${mine && hasFx("hopp") ? " jumping" : ""}">${charSvg(g.climbType, charStage(g.climbType))}</div>` : "";
     renderHero(g.right, total, hard ? "var(--focus)" : climb ? "var(--climb)" : "var(--calm)",
       mine ? "Ny nivå!" : g.wrong === 0 ? "Alla rätt direkt!" : hard ? "Bra tränat!" : climb ? "Bra klättrat!" : "Bra övat!",
-      mine ? `${reached} ${g.right} av ${total} rätt på första försöket.` : `${g.right} av ${total} rätt på första försöket.`, lv.html + coinsBadge(rw.coins));
+      mine ? `${reached} ${g.right} av ${total} rätt på första försöket.` : `${g.right} av ${total} rätt på första försöket.`, lv.html + coinsBadge(rw.coins), top);
     if (climb) {
       // Where the child is now on this ladder, item by item
       const c = store.climb[g.climbType], L = c.level, name = TYPES.find(t => t.id === g.climbType).name;
@@ -2466,12 +2702,15 @@
     $("again").textContent = climb ? "Klättra vidare" : "Spela igen";
     show("result");
     if ((hard && total >= 10 && g.wrong === 0) || lv.up) confetti();
-    if (rw.queue.length) setTimeout(() => showRewards(rw.queue), 900);
+    fxResult(lv.up, total >= 5 && g.wrong === 0);
+    if (rw.queue.length) setTimeout(() => showRewards(rw.queue), lv.up ? 1600 : 900);
   }
 
-  function renderHero(value, total, color, title, text, extra) {
+  function renderHero(value, total, color, title, text, extra, top = "") {
     const C = 2 * Math.PI * 70, frac = total ? value / total : 0;
-    $("resultHero").innerHTML = `
+    // Guldring: a gold ring when everything was right
+    if (total >= 5 && value === total && hasFx("guld")) color = "var(--gold)";
+    $("resultHero").innerHTML = `${top}
       <div class="ring">
         <svg viewBox="0 0 168 168"><circle class="track" cx="84" cy="84" r="70"/>
           <circle class="fill" cx="84" cy="84" r="70" stroke="${color}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
@@ -2489,9 +2728,9 @@
     renderHome(); show("home");
   }
 
-  function confetti() {
+  function confetti(kind) {
     const c = document.createElement("div");
-    c.className = "confetti";
+    c.className = "confetti" + (kind === "stars" ? " stars" : "");
     const colors = ["#2c7a5b", "#dd5434", "#f2bd3a", "#3f5aa8", "#a87204", "#1b1a19"];
     for (let i = 0; i < 40; i++) {
       const s = document.createElement("i");
@@ -2721,6 +2960,7 @@
   $("toHome").onclick = goHome;
   $("openStats").onclick = () => { renderStats(); show("stats"); };
   $("openShop").onclick = () => { renderShop(); show("shop"); };
+  $("playMemory").onclick = () => showRewards([{ kind: "memory" }]);
   $("shopBack").onclick = goHome;
   $("statsBack").onclick = goHome;
   $("resetAll").onclick = () => {
